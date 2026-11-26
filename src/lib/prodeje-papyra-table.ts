@@ -39,6 +39,8 @@ export const tableQuerySchema = z.object({
 
 export type TableQuery = z.infer<typeof tableQuerySchema>;
 
+export const MAX_EXPORT_ROWS = 300_000;
+
 export const exportQuerySchema = tableQuerySchema.omit({ offset: true });
 
 export type ExportQuery = z.infer<typeof exportQuerySchema>;
@@ -80,11 +82,17 @@ export function prodejePapyraSql({ sort, dir, filtry }: ExportQuery) {
   };
 }
 
+export async function countProdejePapyraRows(query: ExportQuery) {
+  const { count, values } = prodejePapyraSql(query);
+  const [{ pocet }] = await queryRows(count, z.object({ pocet: z.number().int() }), values);
+  return pocet;
+}
+
 export async function getProdejePapyraRows({ offset, ...query }: TableQuery) {
-  const { select, count, values } = prodejePapyraSql(query);
-  const [rows, [{ pocet }]] = await Promise.all([
+  const { select, values } = prodejePapyraSql(query);
+  const [rows, total] = await Promise.all([
     queryRows(`${select} LIMIT ${BATCH_SIZE} OFFSET ${offset}`, prodejePapyraRowSchema, values),
-    queryRows(count, z.object({ pocet: z.number().int() }), values),
+    countProdejePapyraRows(query),
   ]);
-  return { rows, total: pocet };
+  return { rows, total };
 }

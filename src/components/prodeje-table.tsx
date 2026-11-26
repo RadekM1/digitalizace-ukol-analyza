@@ -45,7 +45,7 @@ const mergeFiltr = (patch: Filtr) => (old: Filtr | undefined) => {
   return Object.values(next).some(Boolean) ? next : undefined;
 };
 
-const buttonClass = "inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1 hover:bg-subtle";
+const excelClass = "inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1";
 
 const inputClass =
   "h-7 w-full min-w-0 rounded-md border border-line bg-surface px-1.5 text-xs font-normal outline-none scheme-light-dark focus-visible:border-(--series-1)";
@@ -55,12 +55,14 @@ export function ProdejeTable({
   initialTotal,
   columns: columnKeys,
   columnKinds,
+  maxExportRows,
   texts,
 }: {
   initialRows: ProdejePapyraRow[];
   initialTotal: number;
   columns: readonly ColumnKey[];
   columnKinds: Record<ColumnKey, ColumnKind>;
+  maxExportRows: number;
   texts: TableTexts;
 }) {
   const [rows, setRows] = useState(initialRows);
@@ -154,21 +156,29 @@ export function ProdejeTable({
         <span>{fill(texts.pocet, { nacteno: formatInt(rows.length), celkem: formatInt(total) })}</span>
         {loading && <span className="text-muted">{texts.nacitam}</span>}
         {columnFilters.length > 0 && (
-          <button type="button" onClick={() => table.resetColumnFilters()} className={buttonClass}>
+          <button
+            type="button"
+            onClick={() => table.resetColumnFilters()}
+            className="rounded-md border border-line px-3 py-1 hover:bg-subtle"
+          >
             {texts.zrusitFiltry}
           </button>
         )}
-        <div className="ml-auto flex flex-wrap gap-2">
-          {columnFilters.length > 0 && (
-            <a href={`/data/export?q=${encodeURIComponent(queryKey)}`} download className={buttonClass}>
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          {total > maxExportRows ? (
+            <>
+              <span className="text-muted">{fill(texts.excelLimit, { limit: formatInt(maxExportRows) })}</span>
+              <button type="button" disabled className={`${excelClass} cursor-not-allowed opacity-50`}>
+                <Download className="size-4" />
+                {fill(texts.excel, { pocet: formatInt(total) })}
+              </button>
+            </>
+          ) : (
+            <a href={`/data/export?q=${encodeURIComponent(queryKey)}`} download className={`${excelClass} hover:bg-subtle`}>
               <Download className="size-4" />
-              {fill(texts.excelFiltr, { pocet: formatInt(total) })}
+              {fill(texts.excel, { pocet: formatInt(total) })}
             </a>
           )}
-          <a href="/data/export" download className={buttonClass}>
-            <Download className="size-4" />
-            {texts.excelVse}
-          </a>
         </div>
       </div>
       <div

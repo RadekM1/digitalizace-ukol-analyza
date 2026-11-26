@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ProdejeTable } from "@/components/prodeje-table";
-import { columnKinds, getProdejePapyraRows, prodejePapyraColumns } from "@/lib/prodeje-papyra-table";
+import { columnKinds, getProdejePapyraRows, MAX_EXPORT_ROWS, prodejePapyraColumns } from "@/lib/prodeje-papyra-table";
 import { texts } from "@/lib/texts";
 
 export default async function DataPage() {
@@ -17,6 +17,7 @@ export default async function DataPage() {
         initialTotal={total}
         columns={prodejePapyraColumns}
         columnKinds={columnKinds}
+        maxExportRows={MAX_EXPORT_ROWS}
         texts={texts.data.tabulka}
       />
     </main>
