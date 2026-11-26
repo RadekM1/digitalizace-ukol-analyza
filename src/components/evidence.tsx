@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { rich, texts } from "@/lib/texts";
 
 type EvidenceSource = { fn: string; file: string; sql: string };
 
@@ -21,7 +22,7 @@ export function Evidence({
       {sources.map((source) => (
         <details key={source.fn} className="mt-3 text-sm">
           <summary className="cursor-pointer text-muted hover:text-foreground">
-            Důkaz: <code className="font-mono">{source.fn}()</code> v <code className="font-mono">{source.file}</code>
+            {rich(texts.spolecne.dukaz, { funkce: source.fn, soubor: source.file })}
           </summary>
           <pre className="mt-2 overflow-x-auto rounded-md border border-line bg-subtle p-4 font-mono text-xs leading-5">
             <code>{source.sql}</code>

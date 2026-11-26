@@ -2,6 +2,7 @@
 
 import { CredentialsSignin } from "next-auth";
 import { signIn } from "@/auth";
+import { texts } from "@/lib/texts";
 
 export type LoginState = { error: string; username: string } | undefined;
 
@@ -10,7 +11,7 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
     await signIn("credentials", formData);
   } catch (error) {
     if (error instanceof CredentialsSignin) {
-      return { error: "Nesprávné uživatelské jméno nebo heslo.", username: String(formData.get("username") ?? "") };
+      return { error: texts.prihlaseni.chyba, username: String(formData.get("username") ?? "") };
     }
     throw error;
   }

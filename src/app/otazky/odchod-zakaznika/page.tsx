@@ -11,8 +11,11 @@ import {
   vyvojOpnTopZakaznikuSql,
 } from "@/lib/analyses/b3-odchod-zakaznika";
 import { formatDate, formatMil, formatPct } from "@/lib/format";
+import { fill, rich, texts } from "@/lib/texts";
 
 const file = "src/lib/analyses/b3-odchod-zakaznika.ts";
+const t = texts.otazky["odchod-zakaznika"];
+const poradi = (value: number) => fill(texts.spolecne.poradi, { poradi: value });
 
 export default async function Page() {
   const [dopad, vyvoj, pribuzne] = await Promise.all([getDopadOdchodu(), getVyvojOpnTopZakazniku(), getPribuzneNazvy()]);
@@ -23,37 +26,46 @@ export default async function Page() {
 
   return (
     <QuestionPage slug="odchod-zakaznika">
-      <Interpretation title="Odpověď">
+      <Interpretation title={t.odpoved.nadpis}>
+        <p>{rich(t.odpoved.nejvetsi, { nazev: nejvetsi.nazev, poradi: nejvetsi.poradi_dle_trzeb })}</p>
         <p>
-          Nejvíc by bolel odchod <strong>{nejvetsi.nazev}</strong>, přestože je podle tržeb až {nejvetsi.poradi_dle_trzeb}.
-          v pořadí. Ekonomický dopad měřím ztracenou MARZE – tedy tím, co firma na zákazníkovi skutečně vydělá po
-          nákladech i OPN, ne tržbami.
-        </p>
-        <p>
-          Marže zákazníka je {formatPct(nejvetsi.marze_pct)} a OPN jen {formatPct(nejvetsi.opn_pct)} tržeb. Je stabilní:
-          MARZE {vyvojNejvetsiho.map((row) => `${formatMil(row.marze)} (${row.rok})`).join(", ")}.
+          {fill(t.odpoved.stabilita, {
+            marzePct: formatPct(nejvetsi.marze_pct),
+            opnPct: formatPct(nejvetsi.opn_pct),
+            vyvoj: vyvojNejvetsiho
+              .map((row) => fill(t.odpoved.vyvojPolozka, { marze: formatMil(row.marze), rok: row.rok }))
+              .join(texts.spolecne.carka),
+          })}
         </p>
         {nejvetsiPodleTrzeb && nejvetsiPodleTrzeb.nazev !== nejvetsi.nazev && (
           <p>
-            Největší odběratel podle tržeb, {nejvetsiPodleTrzeb.nazev}, má víc tržeb ({formatMil(nejvetsiPodleTrzeb.trzby_2026)}
-            ), ale nižší MARZE ({formatMil(nejvetsiPodleTrzeb.marze_2026)}). Ještě v roce 2025 měl{" "}
-            {formatMil(nejvetsiPodleTrzeb.marze_2025)}; skok v roce 2026 přišel s poklesem OPN (
-            {vyvojDleTrzeb.map((row) => `${formatPct(row.opn_pct)} v ${row.rok}`).join(", ")}). Jeho marže tedy stojí na
-            podmínkách, které se můžou vrátit.
+            {fill(t.odpoved.nejvetsiPodleTrzeb, {
+              nazev: nejvetsiPodleTrzeb.nazev,
+              trzby: formatMil(nejvetsiPodleTrzeb.trzby_2026),
+              marze: formatMil(nejvetsiPodleTrzeb.marze_2026),
+              marze2025: formatMil(nejvetsiPodleTrzeb.marze_2025),
+              vyvojOpn: vyvojDleTrzeb
+                .map((row) => fill(t.odpoved.vyvojOpnPolozka, { opn: formatPct(row.opn_pct), rok: row.rok }))
+                .join(texts.spolecne.carka),
+            })}
           </p>
         )}
       </Interpretation>
 
       <StatGrid>
-        <Stat label="Ztracené tržby (2026)" value={formatMil(nejvetsi.trzby_2026)} note={`${formatPct(nejvetsi.podil_na_trzbach_firmy)} tržeb firmy`} />
-        <Stat label="Ztracená MARZE (2026)" value={formatMil(nejvetsi.marze_2026)} />
-        <Stat label="Podíl na MARZE firmy" value={formatPct(nejvetsi.podil_na_marzi_firmy)} />
-        <Stat label="Pořadí podle tržeb" value={`${nejvetsi.poradi_dle_trzeb}.`} />
+        <Stat
+          label={t.ukazatele.ztraceneTrzby}
+          value={formatMil(nejvetsi.trzby_2026)}
+          note={fill(t.ukazatele.ztraceneTrzbyPoznamka, { podil: formatPct(nejvetsi.podil_na_trzbach_firmy) })}
+        />
+        <Stat label={t.ukazatele.ztracenaMarze} value={formatMil(nejvetsi.marze_2026)} />
+        <Stat label={t.ukazatele.podilNaMarzi} value={formatPct(nejvetsi.podil_na_marzi_firmy)} />
+        <Stat label={t.ukazatele.poradiPodleTrzeb} value={poradi(nejvetsi.poradi_dle_trzeb)} />
       </StatGrid>
 
       <Evidence
-        title="Top 10 odběratelů podle MARZE 2026"
-        description="Seřazeno podle toho, co by firma odchodem ztratila. Pořadí podle tržeb ukazuje, že největší tržby nejsou největší dopad."
+        title={t.top10.nadpis}
+        description={t.top10.popis}
         sources={[{ fn: "getDopadOdchodu", file, sql: dopadOdchoduSql }]}
       >
         <DataTable
@@ -61,66 +73,62 @@ export default async function Page() {
           rowKey={(r) => r.nazev}
           highlight={(r) => r.nazev === nejvetsi.nazev}
           columns={[
-            { label: "Odběratel", render: (r) => <span className="font-medium">{r.nazev}</span> },
-            { label: "Skupina", render: (r) => r.skupina },
-            { label: "Tržby 2026", render: (r) => formatMil(r.trzby_2026), align: "right" },
-            { label: "Pořadí dle tržeb", render: (r) => `${r.poradi_dle_trzeb}.`, align: "right" },
-            { label: "MARZE 2026", render: (r) => formatMil(r.marze_2026), align: "right" },
-            { label: "MARZE %", render: (r) => formatPct(r.marze_pct), align: "right" },
-            { label: "OPN %", render: (r) => formatPct(r.opn_pct), align: "right" },
-            { label: "Podíl na MARZE firmy", render: (r) => formatPct(r.podil_na_marzi_firmy), align: "right" },
-            { label: "MARZE 2024", render: (r) => formatMil(r.marze_2024), align: "right" },
-            { label: "MARZE 2025", render: (r) => formatMil(r.marze_2025), align: "right" },
+            { label: t.top10.sloupce.odberatel, render: (r) => <span className="font-medium">{r.nazev}</span> },
+            { label: t.top10.sloupce.skupina, render: (r) => r.skupina },
+            { label: t.top10.sloupce.trzby2026, render: (r) => formatMil(r.trzby_2026), align: "right" },
+            { label: t.top10.sloupce.poradiDleTrzeb, render: (r) => poradi(r.poradi_dle_trzeb), align: "right" },
+            { label: t.top10.sloupce.marze2026, render: (r) => formatMil(r.marze_2026), align: "right" },
+            { label: t.top10.sloupce.marzePct, render: (r) => formatPct(r.marze_pct), align: "right" },
+            { label: t.top10.sloupce.opnPct, render: (r) => formatPct(r.opn_pct), align: "right" },
+            { label: t.top10.sloupce.podilNaMarzi, render: (r) => formatPct(r.podil_na_marzi_firmy), align: "right" },
+            { label: t.top10.sloupce.marze2024, render: (r) => formatMil(r.marze_2024), align: "right" },
+            { label: t.top10.sloupce.marze2025, render: (r) => formatMil(r.marze_2025), align: "right" },
           ]}
         />
       </Evidence>
 
       <Evidence
-        title="Vývoj tří největších podle MARZE 2026"
-        description="Stabilita marže a OPN v letech 2024–2026. Kde marže skočila jen díky nižším OPN, je dopad odchodu méně jistý."
+        title={t.vyvoj.nadpis}
+        description={t.vyvoj.popis}
         sources={[{ fn: "getVyvojOpnTopZakazniku", file, sql: vyvojOpnTopZakaznikuSql }]}
       >
         <DataTable
           rows={vyvoj}
           rowKey={(r) => `${r.nazev}-${r.rok}`}
           columns={[
-            { label: "Odběratel", render: (r) => r.nazev },
-            { label: "Rok", render: (r) => r.rok },
-            { label: "Tržby", render: (r) => formatMil(r.trzby), align: "right" },
-            { label: "MARZE", render: (r) => formatMil(r.marze), align: "right" },
-            { label: "MARZE %", render: (r) => formatPct(r.marze_pct), align: "right" },
-            { label: "OPN %", render: (r) => formatPct(r.opn_pct), align: "right" },
+            { label: t.vyvoj.sloupce.odberatel, render: (r) => r.nazev },
+            { label: t.vyvoj.sloupce.rok, render: (r) => r.rok },
+            { label: t.vyvoj.sloupce.trzby, render: (r) => formatMil(r.trzby), align: "right" },
+            { label: t.vyvoj.sloupce.marze, render: (r) => formatMil(r.marze), align: "right" },
+            { label: t.vyvoj.sloupce.marzePct, render: (r) => formatPct(r.marze_pct), align: "right" },
+            { label: t.vyvoj.sloupce.opnPct, render: (r) => formatPct(r.opn_pct), align: "right" },
           ]}
         />
       </Evidence>
 
       <Evidence
-        title="Podobně pojmenované firmy"
-        description="Odběratelé se stejným prvním slovem v názvu. Shoda jmen sama o sobě vazbu nedokazuje."
+        title={t.pribuzne.nadpis}
+        description={t.pribuzne.popis}
         sources={[{ fn: "getPribuzneNazvy", file, sql: pribuzneNazvySql }]}
       >
         <DataTable
           rows={pribuzne}
           rowKey={(r) => r.nazev}
           columns={[
-            { label: "Odběratel", render: (r) => r.nazev },
-            { label: "Skupina", render: (r) => r.skupina },
-            { label: "První nákup", render: (r) => formatDate(r.prvni_nakup), align: "right" },
-            { label: "Poslední nákup", render: (r) => formatDate(r.posledni_nakup), align: "right" },
-            { label: "Tržby 2021–2026", render: (r) => formatMil(r.trzby_celkem), align: "right" },
+            { label: t.pribuzne.sloupce.odberatel, render: (r) => r.nazev },
+            { label: t.pribuzne.sloupce.skupina, render: (r) => r.skupina },
+            { label: t.pribuzne.sloupce.prvniNakup, render: (r) => formatDate(r.prvni_nakup), align: "right" },
+            { label: t.pribuzne.sloupce.posledniNakup, render: (r) => formatDate(r.posledni_nakup), align: "right" },
+            { label: t.pribuzne.sloupce.trzbyCelkem, render: (r) => formatMil(r.trzby_celkem), align: "right" },
           ]}
         />
       </Evidence>
 
-      <Interpretation title="Co z těchto dat zjistit nedokážeme">
+      <Interpretation title={t.nevime.nadpis}>
         <ul className="list-disc pl-5">
-          <li>Jestli by jeho odběratelé přešli k jinému našemu velkoobchodu – část tržeb by se mohla vrátit jinudy.</li>
-          <li>
-            Kolik nákladů v NAKLADY je fixních. Pokud část, skutečná ztráta je vyšší než ztracená MARZE, protože fixní
-            náklady zůstanou.
-          </li>
-          <li>Smluvní a platební podmínky, výpovědní lhůty ani to, proč by odešel.</li>
-          <li>Jestli spolu souvisí podobně pojmenované firmy – data obsahují jen shodu jmen, vazbu neověřují.</li>
+          {t.nevime.body.map((bod) => (
+            <li key={bod}>{bod}</li>
+          ))}
         </ul>
       </Interpretation>
     </QuestionPage>

@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Texts } from "@/lib/texts";
 
-export function LoginForm({ redirectTo }: { redirectTo: string }) {
+export function LoginForm({ redirectTo, texts }: { redirectTo: string; texts: Texts["prihlaseni"] }) {
   const [state, formAction, pending] = useActionState(login, undefined);
   return (
     <Card className="w-full max-w-sm py-8 shadow-sm [--card-spacing:--spacing(8)]">
@@ -16,14 +17,14 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-highlight text-(--series-1)">
           <LockKeyhole className="size-5" />
         </div>
-        <CardTitle className="text-xl font-semibold">Přihlášení</CardTitle>
-        <CardDescription>Papyra – analýza prodejů 2021–2026</CardDescription>
+        <CardTitle className="text-xl font-semibold">{texts.nadpis}</CardTitle>
+        <CardDescription>{texts.popis}</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={formAction} className="flex flex-col gap-5">
           <input type="hidden" name="redirectTo" value={redirectTo} />
           <div className="flex flex-col gap-2">
-            <Label htmlFor="username">Uživatelské jméno</Label>
+            <Label htmlFor="username">{texts.jmeno}</Label>
             <Input
               id="username"
               name="username"
@@ -35,7 +36,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="password">Heslo</Label>
+            <Label htmlFor="password">{texts.heslo}</Label>
             <Input
               id="password"
               name="password"
@@ -53,7 +54,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
             </p>
           )}
           <Button type="submit" disabled={pending} className="mt-1 h-10 w-full">
-            {pending ? "Přihlašuji…" : "Přihlásit se"}
+            {pending ? texts.prihlasuji : texts.prihlasit}
           </Button>
         </form>
       </CardContent>

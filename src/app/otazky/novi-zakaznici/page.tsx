@@ -10,8 +10,10 @@ import {
   srovnaniSkupinSql,
 } from "@/lib/analyses/b5-novi-zakaznici";
 import { formatDecimal, formatInt, formatMil, formatPct } from "@/lib/format";
+import { fill, rich, texts } from "@/lib/texts";
 
 const file = "src/lib/analyses/b5-novi-zakaznici.ts";
+const t = texts.otazky["novi-zakaznici"];
 
 export default async function Page() {
   const [kohorty, skupiny, nahrada] = await Promise.all([getKohorty(), getSrovnaniSkupin(), getNahradaOdchodu()]);
@@ -20,88 +22,82 @@ export default async function Page() {
   const zakaznikuOd2022 = pozdejsiKohorty.reduce((sum, k) => sum + k.zakazniku, 0);
   const marzeNoveho = nahrada.novy_marze_2026 / nahrada.novy_trzby_2026;
   const marzeOdeslelo = nahrada.odesly_marze_2025 / nahrada.odesly_trzby_2025;
+  const radky = t.nahrada.radky;
 
   const srovnani = [
-    { ukazatel: "Rok", odesly: "2025 (poslední celý)", novy: "2026 (první)" },
-    { ukazatel: "Tržby", odesly: formatMil(nahrada.odesly_trzby_2025), novy: formatMil(nahrada.novy_trzby_2026) },
-    { ukazatel: "MARZE", odesly: formatMil(nahrada.odesly_marze_2025), novy: formatMil(nahrada.novy_marze_2026) },
-    { ukazatel: "MARZE %", odesly: formatPct(marzeOdeslelo), novy: formatPct(marzeNoveho) },
-    { ukazatel: "Faktur", odesly: formatInt(nahrada.odesly_faktur_2025), novy: formatInt(nahrada.novy_faktur_2026) },
+    { ukazatel: radky.rok, odesly: radky.rokOdesly, novy: radky.rokNovy },
+    { ukazatel: radky.trzby, odesly: formatMil(nahrada.odesly_trzby_2025), novy: formatMil(nahrada.novy_trzby_2026) },
+    { ukazatel: radky.marze, odesly: formatMil(nahrada.odesly_marze_2025), novy: formatMil(nahrada.novy_marze_2026) },
+    { ukazatel: radky.marzePct, odesly: formatPct(marzeOdeslelo), novy: formatPct(marzeNoveho) },
+    { ukazatel: radky.faktur, odesly: formatInt(nahrada.odesly_faktur_2025), novy: formatInt(nahrada.novy_faktur_2026) },
   ];
+
+  const hodnoty = {
+    pocetNovych2026: novi2026.pocet,
+    trzbyNovych2026: formatMil(novi2026.trzby),
+    zakaznikuOd2022,
+    aktivnichOd2022: novi2022.pocet,
+    medianFaktur: formatDecimal(novi2022.median_faktur),
+    marzeNovych: formatPct(novi2026.marze_pct),
+    marzeOdeslych: formatPct(odesli.marze_pct),
+    novy: nahrada.novy_nazev,
+    odesly: nahrada.odesly_nazev,
+    podilTrzeb: formatPct(nahrada.novy_trzby_2026 / nahrada.odesly_trzby_2025),
+    podilMarze: formatPct(nahrada.novy_marze_2026 / nahrada.odesly_marze_2025),
+    shodnychPolozek: nahrada.shodnych_polozek,
+    podilShodnych: formatPct(nahrada.podil_trzeb_na_shodnych),
+    cenovyRozdil: formatPct(-nahrada.cenovy_rozdil),
+  };
 
   return (
     <QuestionPage slug="novi-zakaznici">
-      <Interpretation title="Odpověď">
-        <p>
-          Data začínají rokem 2021, takže „dlouholetý“ znamená nejvýš „aktivní už v roce 2021“. Definice nového zákazníka
-          mění výsledek zásadně: <strong>nový = první nákup v roce 2026</strong> dává {novi2026.pocet} zákazníků s{" "}
-          {formatMil(novi2026.trzby)} tržeb, <strong>nový = první nákup 2022–2026</strong> dává {zakaznikuOd2022}{" "}
-          zákazníků, z nichž v roce 2026 nakupuje jen {novi2022.pocet} (medián {formatDecimal(novi2022.median_faktur)}{" "}
-          faktury za rok).
-        </p>
-        <p>
-          Volím první definici, protože jen ta zachytí, kdo letos opravdu přibyl. Kvalitativně noví zákazníci odcházející{" "}
-          <strong>nenahrazují</strong>: mají marži {formatPct(novi2026.marze_pct)}, odešlí měli{" "}
-          {formatPct(odesli.marze_pct)}. {nahrada.novy_nazev} nahradil {formatPct(nahrada.novy_trzby_2026 / nahrada.odesly_trzby_2025)}{" "}
-          tržeb odešlého {nahrada.odesly_nazev}, ale jen {formatPct(nahrada.novy_marze_2026 / nahrada.odesly_marze_2025)} jeho
-          marže.
-        </p>
-        <p>
-          Kupuje z velké části stejný sortiment ({nahrada.shodnych_polozek} shodných položek,{" "}
-          {formatPct(nahrada.podil_trzeb_na_shodnych)} jeho tržeb), ale za ceny o{" "}
-          {formatPct(-nahrada.cenovy_rozdil)} nižší. Že jde o přesun téhož obchodu k levnějšímu odběrateli, je moje
-          hypotéza – data ji podporují, ale nedokazují.
-        </p>
+      <Interpretation title={t.odpoved.nadpis}>
+        {t.odpoved.odstavce.map((odstavec) => (
+          <p key={odstavec}>{rich(odstavec, hodnoty)}</p>
+        ))}
       </Interpretation>
 
-      <Evidence
-        title="Kohorty podle roku prvního nákupu"
-        description="Kolik zákazníků poprvé nakoupilo v daném roce a kolik z nich je aktivních (čisté tržby > 0) v roce 2026. Většina „nových“ z let 2022–2025 jsou jednorázoví drobní zákazníci."
-        sources={[{ fn: "getKohorty", file, sql: kohortySql }]}
-      >
+      <Evidence title={t.kohorty.nadpis} description={t.kohorty.popis} sources={[{ fn: "getKohorty", file, sql: kohortySql }]}>
         <DataTable
           rows={kohorty}
           rowKey={(k) => k.prvni_rok}
           columns={[
-            { label: "Rok prvního nákupu", render: (k) => k.prvni_rok },
-            { label: "Zákazníků", render: (k) => k.zakazniku, align: "right" },
-            { label: "Aktivních 2026", render: (k) => k.aktivnich_2026, align: "right" },
-            { label: "Tržby 2026", render: (k) => formatMil(k.trzby_2026), align: "right" },
+            { label: t.kohorty.sloupce.prvniRok, render: (k) => k.prvni_rok },
+            { label: t.kohorty.sloupce.zakazniku, render: (k) => k.zakazniku, align: "right" },
+            { label: t.kohorty.sloupce.aktivnich2026, render: (k) => k.aktivnich_2026, align: "right" },
+            { label: t.kohorty.sloupce.trzby2026, render: (k) => formatMil(k.trzby_2026), align: "right" },
           ]}
         />
       </Evidence>
 
-      <Evidence
-        title="Srovnání skupin: velikost, marže, nákupní aktivita"
-        sources={[{ fn: "getSrovnaniSkupin", file, sql: srovnaniSkupinSql }]}
-      >
+      <Evidence title={t.skupiny.nadpis} sources={[{ fn: "getSrovnaniSkupin", file, sql: srovnaniSkupinSql }]}>
         <DataTable
           rows={skupiny}
           rowKey={(s) => s.skupina}
           highlight={(s) => s === novi2026}
           columns={[
-            { label: "Skupina", render: (s) => <span className="font-medium">{s.skupina}</span> },
-            { label: "Počet", render: (s) => s.pocet, align: "right" },
-            { label: "Tržby", render: (s) => formatMil(s.trzby), align: "right" },
-            { label: "MARZE %", render: (s) => formatPct(s.marze_pct), align: "right" },
-            { label: "Medián faktur", render: (s) => formatDecimal(s.median_faktur), align: "right" },
-            { label: "Medián tržeb", render: (s) => formatMil(s.median_trzeb), align: "right" },
+            { label: t.skupiny.sloupce.skupina, render: (s) => <span className="font-medium">{t.skupiny.nazvy[s.skupina]}</span> },
+            { label: t.skupiny.sloupce.pocet, render: (s) => s.pocet, align: "right" },
+            { label: t.skupiny.sloupce.trzby, render: (s) => formatMil(s.trzby), align: "right" },
+            { label: t.skupiny.sloupce.marzePct, render: (s) => formatPct(s.marze_pct), align: "right" },
+            { label: t.skupiny.sloupce.medianFaktur, render: (s) => formatDecimal(s.median_faktur), align: "right" },
+            { label: t.skupiny.sloupce.medianTrzeb, render: (s) => formatMil(s.median_trzeb), align: "right" },
           ]}
         />
       </Evidence>
 
       <Evidence
-        title={`Největší nový vs. největší odešlý: ${nahrada.novy_nazev} a ${nahrada.odesly_nazev}`}
-        description={`Shodné položky = položky, které nový zákazník koupil v roce 2026 a odešlý v roce 2025. Cenový rozdíl porovnává tržby nového zákazníka se stejným množstvím za ceny odešlého: ${formatPct(nahrada.cenovy_rozdil)}.`}
+        title={fill(t.nahrada.nadpis, { novy: nahrada.novy_nazev, odesly: nahrada.odesly_nazev })}
+        description={fill(t.nahrada.popis, { cenovyRozdil: formatPct(nahrada.cenovy_rozdil) })}
         sources={[{ fn: "getNahradaOdchodu", file, sql: nahradaOdchoduSql }]}
       >
         <DataTable
           rows={srovnani}
           rowKey={(r) => r.ukazatel}
           columns={[
-            { label: "", render: (r) => <span className="font-medium">{r.ukazatel}</span> },
-            { label: `Odešlý: ${nahrada.odesly_nazev}`, render: (r) => r.odesly, align: "right" },
-            { label: `Nový: ${nahrada.novy_nazev}`, render: (r) => r.novy, align: "right" },
+            { label: t.nahrada.sloupce.ukazatel, render: (r) => <span className="font-medium">{r.ukazatel}</span> },
+            { label: fill(t.nahrada.sloupce.odesly, { nazev: nahrada.odesly_nazev }), render: (r) => r.odesly, align: "right" },
+            { label: fill(t.nahrada.sloupce.novy, { nazev: nahrada.novy_nazev }), render: (r) => r.novy, align: "right" },
           ]}
         />
       </Evidence>

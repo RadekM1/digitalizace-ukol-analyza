@@ -21,25 +21,25 @@ export const prechodyCte = `zakaznik_rok AS (
 )`;
 
 export const pravidla = [
-  { nazev: "Zůstanou všichni", vyraz: "true" },
-  { nazev: "Aspoň 2 faktury v roce", vyraz: "faktur >= 2" },
-  { nazev: "Aktivní aspoň 3. rok", vyraz: "aktivnich_roku >= 3" },
-  { nazev: "Aspoň 2 faktury nebo aktivní aspoň 3. rok", vyraz: "faktur >= 2 OR aktivnich_roku >= 3" },
-  { nazev: "Poslední nákup nejvýš 180 dní před koncem roku", vyraz: "dni_od_nakupu <= 180" },
-  { nazev: "Tržby v roce aspoň 50 tis. Kč", vyraz: "trzby >= 50000" },
+  "true",
+  "faktur >= 2",
+  "aktivnich_roku >= 3",
+  "faktur >= 2 OR aktivnich_roku >= 3",
+  "dni_od_nakupu <= 180",
+  "trzby >= 50000",
 ] as const;
 
-export const vybranePravidlo = pravidla[3];
+export const vybranePravidlo = 3;
 
 const presnost = (rok: number) =>
   `avg((predikce_zustane = zustal)::INTEGER) FILTER (WHERE ROK = ${rok})`;
 
 export const vyhodnoceniPravidelSql = `WITH ${prechodyCte}, predikce AS (
   ${pravidla
-    .map((pravidlo, poradi) => `SELECT ${poradi} AS poradi, '${pravidlo.nazev}' AS pravidlo, ROK, zustal, (${pravidlo.vyraz}) AS predikce_zustane FROM prechody`)
+    .map((vyraz, poradi) => `SELECT ${poradi} AS poradi, ROK, zustal, (${vyraz}) AS predikce_zustane FROM prechody`)
     .join("\n  UNION ALL\n  ")}
 )
-SELECT poradi::INTEGER AS poradi, pravidlo,
+SELECT poradi::INTEGER AS poradi,
   ${presnost(2022)} AS presnost_2022_23,
   ${presnost(2023)} AS presnost_2023_24,
   ${presnost(2024)} AS presnost_2024_25,
@@ -47,12 +47,11 @@ SELECT poradi::INTEGER AS poradi, pravidlo,
   ${presnost(2025)} AS presnost_test_2025_26
 FROM predikce
 WHERE ROK BETWEEN 2022 AND 2025
-GROUP BY poradi, pravidlo
+GROUP BY poradi
 ORDER BY poradi`;
 
 const vyhodnoceniSchema = z.object({
   poradi: z.number().int(),
-  pravidlo: z.string(),
   presnost_2022_23: z.number(),
   presnost_2023_24: z.number(),
   presnost_2024_25: z.number(),

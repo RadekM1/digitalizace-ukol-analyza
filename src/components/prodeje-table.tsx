@@ -1,115 +1,208 @@
 "use client";
 
 import {
+  columnFilteringFeature,
   createColumnHelper,
+  functionalUpdate,
   rowSortingFeature,
   tableFeatures,
   useTable,
+  type ColumnFiltersState,
   type SortingState,
   type Updater,
 } from "@tanstack/react-table";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useTransition } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { Download } from "lucide-react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { loadProdejePapyraRows } from "@/app/data/actions";
+import { fill } from "@/lib/fill";
 import { formatDate, formatDecimal, formatInt } from "@/lib/format";
+import type { ColumnKey, ColumnKind, Filtr, TableQuery } from "@/lib/prodeje-papyra-table";
 import type { ProdejePapyraRow } from "@/lib/prodeje-papyra-schema";
+import type { Texts } from "@/lib/texts";
 
-type ColumnKey = keyof ProdejePapyraRow;
+type TableTexts = Texts["data"]["tabulka"];
+type Query = Omit<TableQuery, "offset">;
 
-const features = tableFeatures({ rowSortingFeature });
+const ROW_HEIGHT = 32;
+const features = tableFeatures({ rowSortingFeature, columnFilteringFeature });
 const columnHelper = createColumnHelper<typeof features, ProdejePapyraRow>();
 
 const formatCell = (key: ColumnKey, value: ProdejePapyraRow[ColumnKey]) => {
   if (value instanceof Date) return formatDate(value);
-  if (typeof value === "number") return key === "ROK" ? String(value) : formatDecimal(value);
-  return value ?? "–";
+  if (typeof value === "string") return value;
+  return key === "ROK" ? String(value) : formatDecimal(value);
 };
 
-const buildHref = (sorting: SortingState, page: number) => {
-  const params = new URLSearchParams();
-  if (sorting[0]) {
-    params.set("sort", sorting[0].id);
-    params.set("dir", sorting[0].desc ? "desc" : "asc");
-  }
-  params.set("page", String(page));
-  return `/data?${params}`;
+const toQuery = (sorting: SortingState, columnFilters: ColumnFiltersState): Query => ({
+  sort: sorting[0]?.id as ColumnKey | undefined,
+  dir: sorting[0]?.desc ? "desc" : "asc",
+  filtry: columnFilters.map(({ id, value }) => ({ id: id as ColumnKey, value: value as Filtr })),
+});
+
+const mergeFiltr = (patch: Filtr) => (old: Filtr | undefined) => {
+  const next = { ...old, ...patch };
+  return Object.values(next).some(Boolean) ? next : undefined;
 };
+
+const buttonClass = "inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1 hover:bg-subtle";
+
+const inputClass =
+  "h-7 w-full min-w-0 rounded-md border border-line bg-surface px-1.5 text-xs font-normal outline-none scheme-light-dark focus-visible:border-(--series-1)";
 
 export function ProdejeTable({
-  rows,
+  initialRows,
+  initialTotal,
   columns: columnKeys,
-  sort,
-  dir,
-  page,
-  pageSize,
-  pageCount,
-  total,
+  columnKinds,
+  texts,
 }: {
-  rows: ProdejePapyraRow[];
+  initialRows: ProdejePapyraRow[];
+  initialTotal: number;
   columns: readonly ColumnKey[];
-  sort?: ColumnKey;
-  dir: "asc" | "desc";
-  page: number;
-  pageSize: number;
-  pageCount: number;
-  total: number;
+  columnKinds: Record<ColumnKey, ColumnKind>;
+  texts: TableTexts;
 }) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const sorting: SortingState = sort ? [{ id: sort, desc: dir === "desc" }] : [];
+  const [rows, setRows] = useState(initialRows);
+  const [total, setTotal] = useState(initialTotal);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [loading, setLoading] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const requestRef = useRef(0);
+  const loadedQuery = useRef<Query>(toQuery([], []));
 
   const columns = useMemo(
     () =>
       columnHelper.columns(
         columnKeys.map((key) =>
           columnHelper.accessor(key, {
-            header: key,
+            header: texts.sloupce[key],
             cell: (info) => formatCell(key, info.getValue()),
             sortDescFirst: false,
           }),
         ),
       ),
-    [columnKeys],
+    [columnKeys, texts],
   );
 
-  const onSortingChange = (updater: Updater<SortingState>) => {
-    const next = typeof updater === "function" ? updater(sorting) : updater;
-    startTransition(() => router.push(buildHref(next, 1)));
-  };
+  const widths = useMemo(
+    () =>
+      columnKeys.map((key) => {
+        const header = texts.sloupce[key].length * 8 + 44;
+        const data = Math.max(...initialRows.map((row) => formatCell(key, row[key]).length)) * 8.5 + 24;
+        const min = columnKinds[key] === "date" ? 150 : columnKinds[key] === "number" ? 110 : 100;
+        return Math.min(320, Math.max(min, header, data));
+      }),
+    [columnKeys, columnKinds, initialRows, texts],
+  );
 
   const table = useTable({
     features,
     data: rows,
     columns,
-    state: { sorting },
-    onSortingChange,
+    state: { sorting, columnFilters },
+    onSortingChange: (updater: Updater<SortingState>) => setSorting((old) => functionalUpdate(updater, old)),
+    onColumnFiltersChange: (updater: Updater<ColumnFiltersState>) => setColumnFilters((old) => functionalUpdate(updater, old)),
     manualSorting: true,
+    manualFiltering: true,
   });
 
-  const firstRow = (page - 1) * pageSize + 1;
+  const load = async (query: Query, offset: number) => {
+    const request = ++requestRef.current;
+    setLoading(true);
+    try {
+      const result = await loadProdejePapyraRows({ ...query, offset });
+      if (request !== requestRef.current) return;
+      loadedQuery.current = query;
+      setTotal(result.total);
+      setRows((current) => (offset === 0 ? result.rows : [...current, ...result.rows]));
+      if (offset === 0) scrollRef.current?.scrollTo({ top: 0 });
+    } finally {
+      if (request === requestRef.current) setLoading(false);
+    }
+  };
+
+  const query = toQuery(sorting, columnFilters);
+  const queryKey = JSON.stringify(query);
+  const reload = useEffectEvent(() => load(query, 0));
+
+  useEffect(() => {
+    if (queryKey === JSON.stringify(loadedQuery.current)) return;
+    const timeout = setTimeout(reload, 300);
+    return () => clearTimeout(timeout);
+  }, [queryKey]);
+
+  const loadMore = () => {
+    if (!loading && rows.length < total) load(loadedQuery.current, rows.length);
+  };
+
+  const tableRows = table.getRowModel().rows;
+  const virtualizer = useVirtualizer({
+    count: tableRows.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 15,
+  });
+  const virtualItems = virtualizer.getVirtualItems();
+  const paddingTop = virtualItems[0]?.start ?? 0;
+  const paddingBottom = virtualizer.getTotalSize() - (virtualItems.at(-1)?.end ?? 0);
 
   return (
     <div className="mt-6 flex flex-col gap-3">
-      <Pagination sorting={sorting} page={page} pageCount={pageCount}>
-        Řádky {formatInt(firstRow)}–{formatInt(firstRow + rows.length - 1)} z {formatInt(total)}
-      </Pagination>
+      <div className="flex flex-wrap items-center gap-4 text-sm text-secondary">
+        <span>{fill(texts.pocet, { nacteno: formatInt(rows.length), celkem: formatInt(total) })}</span>
+        {loading && <span className="text-muted">{texts.nacitam}</span>}
+        {columnFilters.length > 0 && (
+          <button type="button" onClick={() => table.resetColumnFilters()} className={buttonClass}>
+            {texts.zrusitFiltry}
+          </button>
+        )}
+        <div className="ml-auto flex flex-wrap gap-2">
+          {columnFilters.length > 0 && (
+            <a href={`/data/export?q=${encodeURIComponent(queryKey)}`} download className={buttonClass}>
+              <Download className="size-4" />
+              {fill(texts.excelFiltr, { pocet: formatInt(total) })}
+            </a>
+          )}
+          <a href="/data/export" download className={buttonClass}>
+            <Download className="size-4" />
+            {texts.excelVse}
+          </a>
+        </div>
+      </div>
       <div
-        className={`max-h-[70vh] overflow-auto rounded-lg border border-line bg-surface transition-opacity ${isPending ? "opacity-50" : ""}`}
+        ref={scrollRef}
+        onScroll={(event) => {
+          const element = event.currentTarget;
+          if (element.scrollHeight - element.scrollTop - element.clientHeight < 20 * ROW_HEIGHT) loadMore();
+        }}
+        className="max-h-[70vh] overflow-auto rounded-lg border border-line bg-surface"
       >
-        <table className="w-full text-sm whitespace-nowrap tabular-nums">
-          <thead className="sticky top-0 bg-subtle text-xs">
+        <table
+          className="table-fixed border-separate border-spacing-0 text-sm whitespace-nowrap tabular-nums"
+          style={{ width: widths.reduce((sum, width) => sum + width, 0) }}
+        >
+          <colgroup>
+            {widths.map((width, index) => (
+              <col key={columnKeys[index]} style={{ width }} />
+            ))}
+          </colgroup>
+          <thead className="sticky top-0 z-10 bg-subtle text-xs">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   const sorted = header.column.getIsSorted();
                   return (
-                    <th key={header.id} className="border-b border-line px-3 py-2 text-left font-medium">
+                    <th key={header.id} className="px-3 pt-2 pb-1 text-left font-medium">
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className="inline-flex items-center gap-1 hover:text-(--series-1)"
+                        className="inline-flex max-w-full items-center gap-1 hover:text-(--series-1)"
                       >
-                        <table.FlexRender header={header} />
+                        <span className="truncate">
+                          <table.FlexRender header={header} />
+                        </span>
                         <span className="w-3 text-muted">{sorted === "asc" ? "▲" : sorted === "desc" ? "▼" : "↕"}</span>
                       </button>
                     </th>
@@ -117,52 +210,73 @@ export function ProdejeTable({
                 })}
               </tr>
             ))}
+            <tr>
+              {table.getHeaderGroups()[0].headers.map((header) => {
+                const key = header.column.id as ColumnKey;
+                const kind = columnKinds[key];
+                const filtr = (header.column.getFilterValue() as Filtr | undefined) ?? {};
+                const popis = (mez: string) => fill(texts.popisFiltru, { sloupec: texts.sloupce[key], mez });
+                return (
+                  <th key={header.id} className="border-b border-line px-2 pb-2 align-top font-normal">
+                    {kind === "text" ? (
+                      <input
+                        type="search"
+                        value={filtr.obsahuje ?? ""}
+                        placeholder={texts.obsahuje}
+                        aria-label={popis(texts.obsahuje)}
+                        onChange={(event) => header.column.setFilterValue(mergeFiltr({ obsahuje: event.target.value }))}
+                        className={inputClass}
+                      />
+                    ) : (
+                      <div className="flex flex-col gap-1">
+                        {(["od", "do"] as const).map((mez) => (
+                          <input
+                            key={mez}
+                            type={kind === "date" ? "date" : "number"}
+                            step="any"
+                            value={filtr[mez] ?? ""}
+                            placeholder={texts[mez]}
+                            aria-label={popis(texts[mez])}
+                            onChange={(event) => header.column.setFilterValue(mergeFiltr({ [mez]: event.target.value }))}
+                            className={inputClass}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </th>
+                );
+              })}
+            </tr>
           </thead>
           <tbody>
-            {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="border-b border-line last:border-0 hover:bg-subtle">
-                {row.getAllCells().map((cell) => (
-                  <td key={cell.id} className="px-3 py-1.5">
-                    <table.FlexRender cell={cell} />
-                  </td>
-                ))}
+            {paddingTop > 0 && <tr style={{ height: paddingTop }} />}
+            {virtualItems.map((item) => {
+              const row = tableRows[item.index];
+              return (
+                <tr key={row.id} className="hover:bg-subtle" style={{ height: ROW_HEIGHT }}>
+                  {row.getAllCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      title={formatCell(cell.column.id as ColumnKey, cell.getValue() as ProdejePapyraRow[ColumnKey])}
+                      className="truncate border-b border-line px-3"
+                    >
+                      <table.FlexRender cell={cell} />
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+            {paddingBottom > 0 && <tr style={{ height: paddingBottom }} />}
+            {total === 0 && !loading && (
+              <tr>
+                <td colSpan={columnKeys.length} className="px-3 py-6 text-secondary">
+                  {texts.zadneRadky}
+                </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
-    </div>
-  );
-}
-
-function Pagination({
-  sorting,
-  page,
-  pageCount,
-  children,
-}: {
-  sorting: SortingState;
-  page: number;
-  pageCount: number;
-  children: React.ReactNode;
-}) {
-  const link = (label: string, target: number, disabled: boolean) =>
-    disabled ? (
-      <span className="rounded-md border border-line px-3 py-1 text-muted">{label}</span>
-    ) : (
-      <Link href={buildHref(sorting, target)} className="rounded-md border border-line px-3 py-1 hover:bg-subtle">
-        {label}
-      </Link>
-    );
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      {link("« První", 1, page === 1)}
-      {link("‹ Předchozí", page - 1, page === 1)}
-      <span className="px-2 text-secondary">
-        Strana {formatInt(page)} z {formatInt(pageCount)} · {children}
-      </span>
-      {link("Další ›", page + 1, page >= pageCount)}
-      {link("Poslední »", pageCount, page >= pageCount)}
     </div>
   );
 }

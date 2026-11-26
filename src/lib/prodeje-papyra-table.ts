@@ -2,26 +2,89 @@ import { z } from "zod";
 import { queryRows } from "./motherduck";
 import { prodejePapyraRowSchema } from "./prodeje-papyra-schema";
 
-export const PAGE_SIZE = 100;
+const BATCH_SIZE = 200;
 
-export const prodejePapyraColumns = prodejePapyraRowSchema.keyof().options;
+const columnKeySchema = prodejePapyraRowSchema.keyof();
+export const prodejePapyraColumns = columnKeySchema.options;
+export type ColumnKey = (typeof prodejePapyraColumns)[number];
+export type ColumnKind = "text" | "number" | "date";
 
-export const tableSearchParamsSchema = z.object({
-  sort: prodejePapyraRowSchema.keyof().optional().catch(undefined),
-  dir: z.enum(["asc", "desc"]).catch("asc"),
-  page: z.coerce.number().int().min(1).catch(1),
+const kindOf = (schema: z.ZodType): ColumnKind =>
+  schema instanceof z.ZodNullable
+    ? kindOf(schema.unwrap() as z.ZodType)
+    : schema instanceof z.ZodNumber
+      ? "number"
+      : schema instanceof z.ZodDate
+        ? "date"
+        : "text";
+
+export const columnKinds = Object.fromEntries(
+  prodejePapyraColumns.map((key) => [key, kindOf(prodejePapyraRowSchema.shape[key])]),
+) as Record<ColumnKey, ColumnKind>;
+
+const filtrSchema = z.object({
+  obsahuje: z.string().max(200).optional(),
+  od: z.string().max(40).optional(),
+  do: z.string().max(40).optional(),
 });
 
-export type TableSearchParams = z.infer<typeof tableSearchParamsSchema>;
+export type Filtr = z.infer<typeof filtrSchema>;
 
-export async function getProdejePapyraPage({ sort, dir, page }: TableSearchParams) {
+export const tableQuerySchema = z.object({
+  sort: columnKeySchema.optional(),
+  dir: z.enum(["asc", "desc"]),
+  filtry: z.array(z.object({ id: columnKeySchema, value: filtrSchema })).max(prodejePapyraColumns.length),
+  offset: z.number().int().min(0),
+});
+
+export type TableQuery = z.infer<typeof tableQuerySchema>;
+
+export const exportQuerySchema = tableQuerySchema.omit({ offset: true });
+
+export type ExportQuery = z.infer<typeof exportQuerySchema>;
+
+function whereClause(filtry: TableQuery["filtry"]) {
+  const conditions: string[] = [];
+  const values: (string | number)[] = [];
+  for (const { id, value } of filtry) {
+    const column = `"${id}"`;
+    const kind = columnKinds[id];
+    if (kind === "text") {
+      if (value.obsahuje) {
+        conditions.push(`contains(lower(${column}::VARCHAR), lower(?))`);
+        values.push(value.obsahuje);
+      }
+      continue;
+    }
+    const parse = (input: string) => (kind === "number" ? z.coerce.number().parse(input) : z.iso.date().parse(input));
+    const [left, right] = kind === "date" ? [`${column}::DATE`, "?::DATE"] : [column, "?"];
+    if (value.od) {
+      conditions.push(`${left} >= ${right}`);
+      values.push(parse(value.od));
+    }
+    if (value.do) {
+      conditions.push(`${left} <= ${right}`);
+      values.push(parse(value.do));
+    }
+  }
+  return { where: conditions.length ? `WHERE ${conditions.join(" AND ")}` : "", values };
+}
+
+export function prodejePapyraSql({ sort, dir, filtry }: ExportQuery) {
+  const { where, values } = whereClause(filtry);
   const orderBy = sort ? `"${sort}" ${dir.toUpperCase()}, rowid` : "rowid";
+  return {
+    select: `SELECT * FROM prodeje_papyra ${where} ORDER BY ${orderBy}`,
+    count: `SELECT count(*)::INTEGER AS pocet FROM prodeje_papyra ${where}`,
+    values,
+  };
+}
+
+export async function getProdejePapyraRows({ offset, ...query }: TableQuery) {
+  const { select, count, values } = prodejePapyraSql(query);
   const [rows, [{ pocet }]] = await Promise.all([
-    queryRows(
-      `SELECT * FROM prodeje_papyra ORDER BY ${orderBy} LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`,
-      prodejePapyraRowSchema,
-    ),
-    queryRows("SELECT count(*)::INTEGER AS pocet FROM prodeje_papyra", z.object({ pocet: z.number().int() })),
+    queryRows(`${select} LIMIT ${BATCH_SIZE} OFFSET ${offset}`, prodejePapyraRowSchema, values),
+    queryRows(count, z.object({ pocet: z.number().int() }), values),
   ]);
   return { rows, total: pocet };
 }

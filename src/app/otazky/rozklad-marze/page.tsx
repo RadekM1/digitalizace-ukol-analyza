@@ -11,8 +11,11 @@ import {
   rozkladMarzeSql,
 } from "@/lib/analyses/a2-rozklad-marze";
 import { formatPb, formatPct } from "@/lib/format";
+import { fill, rich, texts } from "@/lib/texts";
 
 const file = "src/lib/analyses/a2-rozklad-marze.ts";
+const t = texts.otazky["rozklad-marze"];
+const zmena = (od: number | null, na: number | null) => [formatPct(od), formatPct(na)].join(texts.spolecne.sipka);
 
 export default async function Page() {
   const [rozklad, celkova, skupinaO] = await Promise.all([getRozkladMarze(), getCelkovaMarze(), getMarzeSkupinyO()]);
@@ -21,25 +24,28 @@ export default async function Page() {
   const [marze2021, marze2026] = [celkova[0].marze_pct, celkova[1].marze_pct];
   const skutecnaZmena = marze2026 - marze2021;
   const [o2021, o2026] = skupinaO;
+  const hodnoty = {
+    marze2021: formatPct(marze2021),
+    marze2026: formatPct(marze2026),
+    zmena: formatPb(skutecnaZmena),
+    efektMarze: formatPb(efektMarze),
+    podilEfektuMarze: formatPct(efektMarze / skutecnaZmena),
+    efektMixu: formatPb(efektMixu),
+    podilEfektuMixu: formatPct(efektMixu / skutecnaZmena),
+    soucet: formatPb(efektMarze + efektMixu),
+  };
 
   return (
     <QuestionPage slug="rozklad-marze">
-      <Interpretation title="Odpověď">
-        <p>
-          Marže (MARZE %) vzrostla z {formatPct(marze2021)} na {formatPct(marze2026)}, tedy o{" "}
-          {formatPb(skutecnaZmena)}. Z toho <strong>{formatPb(efektMarze)}</strong> ({formatPct(efektMarze / skutecnaZmena)})
-          udělalo zlepšení marže uvnitř skupin a <strong>{formatPb(efektMixu)}</strong> (
-          {formatPct(efektMixu / skutecnaZmena)}) změna skladby prodeje mezi skupinami.
-        </p>
-        <p>
-          <strong>Pro vedení:</strong> Hlavně prodáváme něco jiného. Zlepšení uvnitř skupin tvoří menší polovinu růstu – a
-          ani to není celé skutečné: část efektu marže ve skupině O je jen odchod ztrátového nadnárodního retailu.
-        </p>
+      <Interpretation title={t.odpoved.nadpis}>
+        {t.odpoved.odstavce.map((odstavec) => (
+          <p key={odstavec}>{rich(odstavec, hodnoty)}</p>
+        ))}
       </Interpretation>
 
       <Evidence
-        title="Rozklad změny marže 2021 → 2026 podle PS1_SKUPINA"
-        description="Marže firmy = Σ podíl skupiny na tržbách × marže skupiny. Efekt marže = průměrný podíl obou let × změna marže skupiny. Efekt mixu = (průměrná marže skupiny − průměrná marže firmy) × změna podílu. Změny podílů se sečtou na nulu, takže odečtení průměrné marže firmy nemění součet, jen ukazuje, kterým skupinám přesun prospěl. Složky se sečtou na celkovou změnu přesně."
+        title={t.rozklad.nadpis}
+        description={t.rozklad.popis}
         sources={[
           { fn: "getRozkladMarze", file, sql: rozkladMarzeSql },
           { fn: "getCelkovaMarze", file, sql: celkovaMarzeSql },
@@ -49,58 +55,47 @@ export default async function Page() {
           rows={rozklad}
           rowKey={(r) => r.skupina}
           columns={[
-            { label: "Skupina", render: (r) => <span className="font-medium">{r.skupina}</span> },
-            { label: "Nejprodávanější položka", render: (r) => <span className="text-secondary">{r.nejprodavanejsi_polozka}</span> },
-            { label: "Podíl 2021 → 2026", render: (r) => `${formatPct(r.podil_2021)} → ${formatPct(r.podil_2026)}`, align: "right" },
-            { label: "Marže 2021 → 2026", render: (r) => `${formatPct(r.marze_2021)} → ${formatPct(r.marze_2026)}`, align: "right" },
-            { label: "Efekt marže", render: (r) => formatPb(r.efekt_marze), align: "right" },
-            { label: "Efekt mixu", render: (r) => formatPb(r.efekt_mixu), align: "right" },
+            { label: t.rozklad.sloupce.skupina, render: (r) => <span className="font-medium">{r.skupina}</span> },
+            {
+              label: t.rozklad.sloupce.nejprodavanejsiPolozka,
+              render: (r) => <span className="text-secondary">{r.nejprodavanejsi_polozka}</span>,
+            },
+            { label: t.rozklad.sloupce.podil, render: (r) => zmena(r.podil_2021, r.podil_2026), align: "right" },
+            { label: t.rozklad.sloupce.marze, render: (r) => zmena(r.marze_2021, r.marze_2026), align: "right" },
+            { label: t.rozklad.sloupce.efektMarze, render: (r) => formatPb(r.efekt_marze), align: "right" },
+            { label: t.rozklad.sloupce.efektMixu, render: (r) => formatPb(r.efekt_mixu), align: "right" },
           ]}
-          footer={[
-            "Celkem",
-            "",
-            "",
-            `${formatPct(marze2021)} → ${formatPct(marze2026)}`,
-            formatPb(efektMarze),
-            formatPb(efektMixu),
-          ]}
+          footer={[t.rozklad.celkem, "", "", zmena(marze2021, marze2026), formatPb(efektMarze), formatPb(efektMixu)]}
         />
-        <p className="rounded-md bg-subtle px-4 py-3 text-sm">
-          Kontrola: efekt marže {formatPb(efektMarze)} a efekt mixu {formatPb(efektMixu)} dávají dohromady{" "}
-          <strong>{formatPb(efektMarze + efektMixu)}</strong>; skutečná změna {formatPct(marze2026)} −{" "}
-          {formatPct(marze2021)} = <strong>{formatPb(skutecnaZmena)}</strong>.
-        </p>
+        <p className="rounded-md bg-subtle px-4 py-3 text-sm">{rich(t.rozklad.kontrola, hodnoty)}</p>
         <BarChart
           data={rozklad.slice(0, 5).map((r) => ({ skupina: r.skupina, marze: r.efekt_marze, mix: r.efekt_mixu }))}
           xKey="skupina"
           unit="pb"
           series={[
-            { key: "marze", label: "Efekt marže" },
-            { key: "mix", label: "Efekt mixu" },
+            { key: "marze", label: t.rozklad.serie.marze },
+            { key: "mix", label: t.rozklad.serie.mix },
           ]}
         />
       </Evidence>
 
       <Evidence
-        title="I efekt marže je nadhodnocený"
-        description={
-          <>
-            Skupině O v roce 2021 stahoval marži dolů nadnárodní retail ({formatPct(o2021.marze_nadnarodni_retail)}).
-            Ostatním zákazníkům šla O v roce 2021 s marží {formatPct(o2021.marze_ostatni_zakaznici)}, v roce 2026 je to{" "}
-            {formatPct(o2026.marze_ostatni_zakaznici)}. Pro stávající zákazníky se marže O ve skutečnosti nezlepšila –
-            „zlepšení“ je jen odchod ztrátového obchodu.
-          </>
-        }
+        title={t.skupinaO.nadpis}
+        description={fill(t.skupinaO.popis, {
+          marzeNadnarodniRetail: formatPct(o2021.marze_nadnarodni_retail),
+          marzeOstatni2021: formatPct(o2021.marze_ostatni_zakaznici),
+          marzeOstatni2026: formatPct(o2026.marze_ostatni_zakaznici),
+        })}
         sources={[{ fn: "getMarzeSkupinyO", file, sql: marzeSkupinyOSql }]}
       >
         <DataTable
           rows={skupinaO}
           rowKey={(r) => r.rok}
           columns={[
-            { label: "Rok", render: (r) => r.rok },
-            { label: "Marže O celkem", render: (r) => formatPct(r.marze_celkem), align: "right" },
-            { label: "Nadnárodní retail", render: (r) => formatPct(r.marze_nadnarodni_retail), align: "right" },
-            { label: "Ostatní zákazníci", render: (r) => formatPct(r.marze_ostatni_zakaznici), align: "right" },
+            { label: t.skupinaO.sloupce.rok, render: (r) => r.rok },
+            { label: t.skupinaO.sloupce.marzeCelkem, render: (r) => formatPct(r.marze_celkem), align: "right" },
+            { label: t.skupinaO.sloupce.nadnarodniRetail, render: (r) => formatPct(r.marze_nadnarodni_retail), align: "right" },
+            { label: t.skupinaO.sloupce.ostatniZakaznici, render: (r) => formatPct(r.marze_ostatni_zakaznici), align: "right" },
           ]}
         />
       </Evidence>

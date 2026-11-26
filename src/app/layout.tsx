@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { texts } from "@/lib/texts";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Papyra – analýza prodejů 2021–2026",
-  description: "Odpovědi na 10 analytických otázek nad daty prodeje_papyra z MotherDuck",
+  title: texts.aplikace.titulek,
+  description: texts.aplikace.popis,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,4 +1,4 @@
-import { DuckDBInstance } from "@duckdb/node-api";
+import { DuckDBInstance, type DuckDBValue } from "@duckdb/node-api";
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -14,10 +14,10 @@ export async function getMotherDuckConnection() {
   return instance.connect();
 }
 
-export async function queryRows<T extends z.ZodType>(sql: string, rowSchema: T) {
+export async function queryRows<T extends z.ZodType>(sql: string, rowSchema: T, values?: DuckDBValue[]) {
   const connection = await getMotherDuckConnection();
   try {
-    const reader = await connection.runAndReadAll(sql);
+    const reader = await connection.runAndReadAll(sql, values);
     return z.array(rowSchema).parse(reader.getRowObjectsJS());
   } finally {
     connection.closeSync();

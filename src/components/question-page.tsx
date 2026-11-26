@@ -2,21 +2,22 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { getQuestion, type QuestionSlug } from "@/lib/questions";
+import { fill, texts } from "@/lib/texts";
 
 export function QuestionPage({ slug, children }: { slug: QuestionSlug; children: ReactNode }) {
   const question = getQuestion(slug);
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10">
       <Link href="/" className="text-sm text-muted hover:text-foreground">
-        ← Všechny otázky
+        {texts.spolecne.zpetNaOtazky}
       </Link>
       <p className="mt-6 text-sm font-medium text-muted">
-        {question.section} · otázka {question.number}
+        {fill(texts.spolecne.zahlaviOtazky, { sekce: question.section, cislo: question.number })}
       </p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight">{question.title}</h1>
       <Accordion className="mt-6 rounded-lg border border-line bg-subtle px-5">
         <AccordionItem>
-          <AccordionTrigger className="items-center py-4">Zadání</AccordionTrigger>
+          <AccordionTrigger className="items-center py-4">{texts.spolecne.zadani}</AccordionTrigger>
           <AccordionContent className="pb-5 leading-6 text-secondary">
             {question.assignment.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

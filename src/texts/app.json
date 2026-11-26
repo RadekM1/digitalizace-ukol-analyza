@@ -1,0 +1,758 @@
+{
+  "aplikace": {
+    "titulek": "Papyra – analýza prodejů 2021–2026",
+    "popis": "Odpovědi na 10 analytických otázek nad daty prodeje_papyra z MotherDuck"
+  },
+  "spolecne": {
+    "zpetNaOtazky": "← Všechny otázky",
+    "sipka": " → ",
+    "carka": ", ",
+    "rozsah": "{od} – {do}",
+    "poradi": "{poradi}.",
+    "hodnoceni": {
+      "lepsi": "lepší",
+      "horsi": "horší",
+      "stejne": "stejné"
+    },
+    "dukaz": "Důkaz: <code>{funkce}()</code> v <code>{soubor}</code>",
+    "zahlaviOtazky": "{sekce} · otázka {cislo}",
+    "zadani": "Zadání"
+  },
+  "uvod": {
+    "podnadpis": "prodeje_papyra · MotherDuck · 2021–2026",
+    "nadpis": "Papyra – analýza prodejů",
+    "popis": "Deset otázek nad 1,1 mil. řádky fakturace. Každá stránka obsahuje odpověď, interpretaci a důkazy – grafy a tabulky, u nichž lze rozbalit SQL dotaz, ze kterého vznikly. Jako „dnešek“ se bere 31. 12. 2026 a ziskovost se všude měří marží (tržby − náklady − OPN, ve zdrojových datech sloupec MARZE).",
+    "odhlasit": "Odhlásit se",
+    "cisloOtazky": "{cislo}.",
+    "zdrojovaData": "Zdrojová data",
+    "vsechnyRadky": "Všechny řádky tabulky prodeje_papyra",
+    "vsechnyRadkyPopis": "Tabulka s řazením podle libovolného sloupce – řadí se celá tabulka přímo v MotherDuck."
+  },
+  "prihlaseni": {
+    "titulekStranky": "Přihlášení – Papyra",
+    "nadpis": "Přihlášení",
+    "popis": "Papyra – analýza prodejů 2021–2026",
+    "jmeno": "Uživatelské jméno",
+    "heslo": "Heslo",
+    "prihlasit": "Přihlásit se",
+    "prihlasuji": "Přihlašuji…",
+    "chyba": "Nesprávné uživatelské jméno nebo heslo."
+  },
+  "data": {
+    "nadpis": "Všechny řádky prodeje_papyra",
+    "popis": "Kliknutím na hlavičku sloupce se řadí celá tabulka v MotherDuck (vzestupně → sestupně → bez řazení). Pod hlavičkou lze sloupce filtrovat – textové podle obsahu, čísla a datum od–do. Filtry i řazení platí pro všech 1,1 mil. řádků, další řádky se načítají při scrollování.",
+    "tabulka": {
+      "pocet": "Načteno {nacteno} z {celkem} řádků",
+      "nacitam": "Načítám…",
+      "zrusitFiltry": "Zrušit filtry",
+      "excelVse": "Excel – všechny řádky",
+      "excelFiltr": "Excel – aktuální filtr ({pocet} řádků)",
+      "souborVse": "prodeje_papyra.xlsx",
+      "souborFiltr": "prodeje_papyra_filtr.xlsx",
+      "zadneRadky": "Filtru neodpovídá žádný řádek.",
+      "obsahuje": "obsahuje…",
+      "od": "od",
+      "do": "do",
+      "popisFiltru": "Filtr {sloupec} {mez}",
+      "sloupce": {
+        "MISTO": "MISTO",
+        "DATUM": "DATUM",
+        "ROK": "ROK",
+        "MESIC": "MESIC",
+        "KVARTAL": "KVARTAL",
+        "POLOLETI": "POLOLETI",
+        "FAKTURA": "FAKTURA",
+        "ODBER_ID": "ODBER_ID",
+        "ODBER_ICO": "ODBER_ICO",
+        "ODBER_NAZEV": "ODBER_NAZEV",
+        "ODBER_SKUP": "ODBER_SKUP",
+        "DODACI_MISTO": "DODACI_MISTO",
+        "POLOZKA_ID": "POLOZKA_ID",
+        "POLOZKA_NAZEV": "POLOZKA_NAZEV",
+        "PROD_SKUPINA": "PROD_SKUPINA",
+        "ZEME": "ZEME",
+        "REGION": "REGION",
+        "MNOZSTVI": "MNOZSTVI",
+        "TRZBY_CZK": "TRZBY_CZK",
+        "TRZBY_MENA": "TRZBY_MENA",
+        "KOD_MENY": "KOD_MENY",
+        "NAKLADY_CZK": "NAKLADY_CZK",
+        "OPN_CZK": "OPN_CZK",
+        "CENIK_MENA": "CENIK_MENA",
+        "PRODEJNI_CENA_MJ": "PRODEJNI_CENA_MJ",
+        "PRODEJNI_CENA_MENA_MJ": "PRODEJNI_CENA_MENA_MJ",
+        "NAKLADY_MJ": "NAKLADY_MJ",
+        "SLEVA": "SLEVA",
+        "MARZE": "MARZE",
+        "SKLAD": "SKLAD",
+        "PS1_SKUPINA": "PS1_SKUPINA",
+        "PS2_PODSKUPINA": "PS2_PODSKUPINA",
+        "PS3_CAST_PODSKUP": "PS3_CAST_PODSKUP",
+        "PS4_TYP_RADA": "PS4_TYP_RADA",
+        "PS5_TYP": "PS5_TYP",
+        "PS6_ZPUS_PRODEJE": "PS6_ZPUS_PRODEJE",
+        "PS7_ZPUS_VZNIKU": "PS7_ZPUS_VZNIKU",
+        "NAKL_PRIME_CZK": "NAKL_PRIME_CZK",
+        "PRIME_MZDY": "PRIME_MZDY",
+        "KRYCI_PRISPEVEK": "KRYCI_PRISPEVEK",
+        "KOD_TRHU": "KOD_TRHU"
+      }
+    }
+  },
+  "sekce": {
+    "a": "A. Firma jako celek",
+    "b": "B. Zákazníci",
+    "c": "C. Čas a změna",
+    "d": "D. Předpověď bez budoucích dat",
+    "e": "E. Závěr"
+  },
+  "otazky": {
+    "zdravi-firmy": {
+      "nazev": "Je firma v roce 2026 zdravější než v roce 2021?",
+      "zadani": [
+        "Navrhněte nejvýš pět ukazatelů, podle kterých jde z těchto dat posoudit obchodní zdraví firmy, a porovnejte podle nich oba roky. U každého ukazatele napište, proč jste ho vybrali, co ukazuje a jestli se situace zlepšila, zhoršila, nebo zůstala stejná.",
+        "Pozor na slovo marže. Dataset umožňuje počítat ziskovost nejméně třemi způsoby a ne všechny vyprávějí o roce 2026 totéž. Vyberte si jeden, řekněte proč, a držte se ho v celém cvičení.",
+        "Na závěr napište nejvýš tři věty, které byste řekli generálnímu řediteli."
+      ],
+      "odpoved": {
+        "nadpis": "Odpověď",
+        "odstavce": [
+          "Firma je v roce 2026 <strong>menší, ale ziskovější</strong>. Tržby klesly o {poklesTrzeb} (z {trzby2021} na {trzby2026} Kč), marže v procentech vzrostla z {marzePct2021} na {marzePct2026}, ale marže v korunách je o {poklesMarze} nižší.",
+          "Zúžila se zákaznická základna ({zakaznici2021} → {zakaznici2026} aktivních zákazníků) a vzrostla závislost na desítce největších odběratelů ({top10_2021} → {top10_2026} marže). Zdravější je tedy kvalita prodeje, ne velikost ani odolnost firmy. Bez nadnárodního retailu, který po roce 2021 zmizel (otázka 6), by tržby klesly jen o {poklesBezNadnarodnihoRetailu}."
+        ]
+      },
+      "volbaMarze": {
+        "nadpis": "Volba marže: proč odečítáme i OPN",
+        "popis": "Ziskovost jde z dat spočítat třemi způsoby a mezi lety 2025 a 2026 každý vypráví jiný příběh: hrubá marže klesá ({hruba2025} → {hruba2026}), marže po odečtení OPN i krycí příspěvek rostou. Volím marži po odečtení OPN – ve zdrojových datech je to sloupec MARZE a vzorec MARZE = TRZBY − NAKLADY − OPN v nich platí přesně (odchylka na {nesedi} z {radku} řádků). Odečítá i OPN, které se mezi zákazníky velmi liší. Bez nich by vycházely špatně úlohy o zákaznících. Krycí příspěvek podle názvu pracuje jen s přímými náklady, a je proto optimistický. Kde aplikace dál mluví o marži, myslí právě tuto.",
+        "serie": {
+          "marze": "Marže (tržby − náklady − OPN)",
+          "hruba": "Hrubá marže (tržby − náklady)",
+          "kryci": "Krycí příspěvek"
+        },
+        "sloupce": {
+          "rok": "Rok",
+          "marzePct": "Marže %",
+          "hrubaMarzePct": "Hrubá marže %",
+          "kryciPrispevekPct": "Krycí příspěvek %",
+          "opnPct": "OPN % tržeb"
+        }
+      },
+      "ukazatele": {
+        "nadpis": "Pět ukazatelů obchodního zdraví: 2021 vs 2026",
+        "sloupce": {
+          "ukazatel": "Ukazatel",
+          "proc": "Proč a co ukazuje",
+          "rok2021": "2021",
+          "rok2026": "2026",
+          "zmena": "Změna",
+          "hodnoceni": "Hodnocení"
+        },
+        "trzby": {
+          "nazev": "Tržby",
+          "proc": "Velikost firmy – kolik prodá."
+        },
+        "marze": {
+          "nazev": "Marže v Kč",
+          "proc": "Kolik firma skutečně vydělá po nákladech i obchodních podmínkách (OPN)."
+        },
+        "marzePct": {
+          "nazev": "Marže %",
+          "proc": "Kvalita prodeje – kolik z každé koruny tržeb zůstane."
+        },
+        "aktivniZakaznici": {
+          "nazev": "Aktivní zákazníci",
+          "proc": "Šíře základny – odběratelé s kladnými čistými tržbami v roce."
+        },
+        "top10": {
+          "nazev": "Podíl top 10 zákazníků na marži",
+          "proc": "Závislost na několika odběratelích – čím vyšší, tím rizikovější."
+        }
+      },
+      "trzbyPodleLet": {
+        "nadpis": "Tržby podle let: co zmizelo",
+        "popis": "Propad tržeb po roce 2021 je téměř celý odchod nadnárodního retailu. Ostatní zákazníci drží tržby zhruba na stejné úrovni.",
+        "serie": {
+          "ostatni": "Ostatní zákazníci",
+          "nadnarodni": "Nadnárodní retail"
+        },
+        "sloupce": {
+          "rok": "Rok",
+          "trzbyCelkem": "Tržby celkem",
+          "nadnarodniRetail": "Nadnárodní retail",
+          "ostatniZakaznici": "Ostatní zákazníci",
+          "marze": "Marže",
+          "aktivniZakaznici": "Aktivní zákazníci",
+          "top10": "Top 10 na marži"
+        }
+      },
+      "vyhradaOpn": {
+        "nadpis": "Výhrada: růst marže v roce 2026 stojí na nižších OPN",
+        "popis": "V lednu až srpnu 2026 byly OPN jen {rozsah2026} tržeb, ve stejném období roku 2025 {rozsah2025}. Od září jsou OPN zpět na úrovni roku 2025. Pokud nižší OPN nebyly trvalé rozhodnutí, část zlepšení marže v roce 2026 je jednorázová.",
+        "serie": {
+          "opn2025": "OPN 2025 (% tržeb)",
+          "opn2026": "OPN 2026 (% tržeb)"
+        },
+        "sloupce": {
+          "mesic": "Měsíc",
+          "opn2025": "OPN 2025",
+          "opn2026": "OPN 2026"
+        }
+      },
+      "proReditele": {
+        "nadpis": "Pro generálního ředitele",
+        "odstavce": [
+          "Jsme menší a ziskovější firma: z koruny tržeb nám zůstává {marzePct2026} místo {marzePct2021}, ale v korunách vyděláváme o {poklesMarze} méně než v roce 2021.",
+          "Zhruba polovinu zlepšení marže nepřinesl lepší prodej, ale odchod nízkomaržového nadnárodního retailu po roce 2021 (rozklad v otázce 2).",
+          "Opíráme se o méně zákazníků – top 10 dnes dělá {top10_2026} marže – takže odchod jediného velkého odběratele bolí víc než dřív."
+        ]
+      }
+    },
+    "rozklad-marze": {
+      "nazev": "Čím se zlepšila marže?",
+      "zadani": [
+        "Hrubá marže firmy se mezi lety 2021 a 2026 výrazně zlepšila. Rozhodněte, kolik z toho zlepšení udělalo to, že se zlepšila marže uvnitř jednotlivých produktových skupin, a kolik to, že se změnila skladba prodeje mezi skupinami.",
+        "Rozklad proveďte na úrovni PS1_SKUPINA a ukažte, že se složky sečtou na celkovou změnu. Výsledek okomentujte jednou větou pro vedení: zlepšila se firma, nebo jen prodává něco jiného?"
+      ],
+      "odpoved": {
+        "nadpis": "Odpověď",
+        "odstavce": [
+          "Marže (tržby − náklady − OPN) vzrostla z {marze2021} na {marze2026}, tedy o {zmena}. Z toho <strong>{efektMarze}</strong> ({podilEfektuMarze}) udělalo zlepšení marže uvnitř skupin a <strong>{efektMixu}</strong> ({podilEfektuMixu}) změna skladby prodeje mezi skupinami.",
+          "<strong>Pro vedení:</strong> Hlavně prodáváme něco jiného. Zlepšení uvnitř skupin tvoří menší polovinu růstu – a ani to není celé skutečné: část efektu marže ve skupině O je jen odchod ztrátového nadnárodního retailu."
+        ]
+      },
+      "rozklad": {
+        "nadpis": "Rozklad změny marže 2021 → 2026 podle PS1_SKUPINA",
+        "popis": "Marže firmy = Σ podíl skupiny na tržbách × marže skupiny. Efekt marže = průměrný podíl obou let × změna marže skupiny. Efekt mixu = (průměrná marže skupiny − průměrná marže firmy) × změna podílu. Změny podílů se sečtou na nulu, takže odečtení průměrné marže firmy nemění součet, jen ukazuje, kterým skupinám přesun prospěl. Složky se sečtou na celkovou změnu přesně.",
+        "sloupce": {
+          "skupina": "Skupina",
+          "nejprodavanejsiPolozka": "Nejprodávanější položka",
+          "podil": "Podíl 2021 → 2026",
+          "marze": "Marže 2021 → 2026",
+          "efektMarze": "Efekt marže",
+          "efektMixu": "Efekt mixu"
+        },
+        "celkem": "Celkem",
+        "kontrola": "Kontrola: efekt marže {efektMarze} a efekt mixu {efektMixu} dávají dohromady <strong>{soucet}</strong>; skutečná změna {marze2026} − {marze2021} = <strong>{zmena}</strong>.",
+        "serie": {
+          "marze": "Efekt marže",
+          "mix": "Efekt mixu"
+        }
+      },
+      "skupinaO": {
+        "nadpis": "I efekt marže je nadhodnocený",
+        "popis": "Skupině O v roce 2021 stahoval marži dolů nadnárodní retail ({marzeNadnarodniRetail}). Ostatním zákazníkům šla O v roce 2021 s marží {marzeOstatni2021}, v roce 2026 je to {marzeOstatni2026}. Pro stávající zákazníky se marže O ve skutečnosti nezlepšila – „zlepšení“ je jen odchod ztrátového obchodu.",
+        "sloupce": {
+          "rok": "Rok",
+          "marzeCelkem": "Marže O celkem",
+          "nadnarodniRetail": "Nadnárodní retail",
+          "ostatniZakaznici": "Ostatní zákazníci"
+        }
+      }
+    },
+    "odchod-zakaznika": {
+      "nazev": "Čí odchod by firmu bolel nejvíc?",
+      "zadani": [
+        "Jeden odběratel od ledna 2027 přestane nakupovat. Najděte toho, jehož odchod by měl podle dat největší ekonomický dopad. Nemusí to být ten s nejvyššími tržbami.",
+        "Vyčíslete ztracené tržby, ztracenou marži a podíl na výsledku firmy. Napište také, co o skutečném dopadu jeho odchodu z těchto dat zjistit nedokážete."
+      ],
+      "odpoved": {
+        "nadpis": "Odpověď",
+        "nejvetsi": "Nejvíc by bolel odchod <strong>{nazev}</strong>, přestože je podle tržeb až {poradi}. v pořadí. Ekonomický dopad měřím ztracenou marží – tedy tím, co firma na zákazníkovi skutečně vydělá po nákladech i OPN, ne tržbami.",
+        "stabilita": "Marže zákazníka je {marzePct} a OPN jen {opnPct} tržeb. Marže v korunách je stabilní: {vyvoj}.",
+        "vyvojPolozka": "{marze} ({rok})",
+        "nejvetsiPodleTrzeb": "Největší odběratel podle tržeb, {nazev}, má víc tržeb ({trzby}), ale nižší marži ({marze}). Ještě v roce 2025 měl {marze2025}; skok v roce 2026 přišel s poklesem OPN ({vyvojOpn}). Jeho marže tedy stojí na podmínkách, které se můžou vrátit.",
+        "vyvojOpnPolozka": "{opn} v {rok}"
+      },
+      "ukazatele": {
+        "ztraceneTrzby": "Ztracené tržby (2026)",
+        "ztraceneTrzbyPoznamka": "{podil} tržeb firmy",
+        "ztracenaMarze": "Ztracená marže (2026)",
+        "podilNaMarzi": "Podíl na marži firmy",
+        "poradiPodleTrzeb": "Pořadí podle tržeb"
+      },
+      "top10": {
+        "nadpis": "Top 10 odběratelů podle marže 2026",
+        "popis": "Seřazeno podle toho, co by firma odchodem ztratila. Pořadí podle tržeb ukazuje, že největší tržby nejsou největší dopad.",
+        "sloupce": {
+          "odberatel": "Odběratel",
+          "skupina": "Skupina",
+          "trzby2026": "Tržby 2026",
+          "poradiDleTrzeb": "Pořadí dle tržeb",
+          "marze2026": "Marže 2026",
+          "marzePct": "Marže %",
+          "opnPct": "OPN %",
+          "podilNaMarzi": "Podíl na marži firmy",
+          "marze2024": "Marže 2024",
+          "marze2025": "Marže 2025"
+        }
+      },
+      "vyvoj": {
+        "nadpis": "Vývoj tří největších podle marže 2026",
+        "popis": "Stabilita marže a OPN v letech 2024–2026. Kde marže skočila jen díky nižším OPN, je dopad odchodu méně jistý.",
+        "sloupce": {
+          "odberatel": "Odběratel",
+          "rok": "Rok",
+          "trzby": "Tržby",
+          "marze": "Marže",
+          "marzePct": "Marže %",
+          "opnPct": "OPN %"
+        }
+      },
+      "pribuzne": {
+        "nadpis": "Podobně pojmenované firmy",
+        "popis": "Odběratelé se stejným prvním slovem v názvu. Shoda jmen sama o sobě vazbu nedokazuje.",
+        "sloupce": {
+          "odberatel": "Odběratel",
+          "skupina": "Skupina",
+          "prvniNakup": "První nákup",
+          "posledniNakup": "Poslední nákup",
+          "trzbyCelkem": "Tržby 2021–2026"
+        }
+      },
+      "nevime": {
+        "nadpis": "Co z těchto dat zjistit nedokážeme",
+        "body": [
+          "Jestli by jeho odběratelé přešli k jinému našemu velkoobchodu – část tržeb by se mohla vrátit jinudy.",
+          "Kolik nákladů v NAKLADY je fixních. Pokud část, skutečná ztráta je vyšší než ztracená marže, protože fixní náklady zůstanou.",
+          "Smluvní a platební podmínky, výpovědní lhůty ani to, proč by odešel.",
+          "Jestli spolu souvisí podobně pojmenované firmy – data obsahují jen shodu jmen, vazbu neověřují."
+        ]
+      }
+    },
+    "ohrozeni-zakaznici": {
+      "nazev": "Které zákazníky firma možná ztrácí?",
+      "zadani": [
+        "Nejdřív napište definici ohroženého zákazníka, teprve potom podle ní hledejte. Může jít o klesající nákupy, o dlouhou dobu od posledního nákupu, o klesající frekvenci objednávek nebo o kombinaci.",
+        "Odevzdejte seznam nejméně deseti odběratelů, které by měl obchod prověřit, u každého důvod, a k tomu jednu větu o tom, jak by se ten seznam změnil, kdybyste definici postavili jinak."
+      ],
+      "kriteria": {
+        "A": "tržby 2026 jsou pod 60 % tržeb 2025",
+        "B": "nenakoupil přes 90 dní a zároveň déle než trojnásobek svého obvyklého intervalu mezi nákupy",
+        "C": "faktur ve 2. pololetí 2026 je méně než polovina proti 2. pololetí 2025",
+        "D": "tržby klesají dva roky po sobě a v roce 2026 jsou pod 70 % roku 2024"
+      },
+      "definice": {
+        "nadpis": "Definice ohroženého zákazníka",
+        "uvod": "Za ohroženého považuji odběratele, který v roce 2025 nakoupil aspoň za 100 tis. Kč (je o co přijít) a splňuje aspoň jedno z kritérií. „Dnešek“ je 31. 12. 2026. Pořadí je podle marže 2025 – podle toho, co je v sázce.",
+        "kriterium": "<strong>{kod}:</strong> {popis}"
+      },
+      "seznam": {
+        "nadpis": "Seznam k prověření ({pocet} odběratelů)",
+        "popis": "✔ = kritérium splněno. Obvyklý interval je medián dní mezi po sobě jdoucími nákupními dny za celé období.",
+        "sloupce": {
+          "odberatel": "Odběratel",
+          "trzby": "Tržby 24 → 25 → 26",
+          "marze2025": "Marže 2025",
+          "posledniNakup": "Poslední nákup",
+          "obvyklyInterval": "Obvyklý interval",
+          "faktur": "Faktur 2. pol. 25 → 26"
+        },
+        "dni": "{dni} d"
+      },
+      "pocetPodleKriterii": {
+        "nadpis": "Kolik zákazníků zachytí jednotlivá kritéria",
+        "sloupce": {
+          "kriterium": "Kritérium",
+          "popis": "Popis",
+          "zakazniku": "Zákazníků",
+          "marzeVSazce": "Marže 2025 v sázce"
+        }
+      },
+      "jinaDefinice": {
+        "nadpis": "Jak by se seznam změnil s jinou definicí",
+        "text": "Kdybych definici postavil jen na době od posledního nákupu (kritérium B), zbylo by {pocetB} zákazníků ({nazvyB}) a zmizelo by {pocetSlabnoucich} pomalu slábnoucích odběratelů jako {prikladySlabnoucich}, kteří nakupují pravidelně (obvyklý interval {interval} dní), ale meziročně ubírají.",
+        "nebo": " nebo "
+      }
+    },
+    "novi-zakaznici": {
+      "nazev": "Kdo je nový zákazník?",
+      "zadani": [
+        "Porovnejte zákazníky, kteří jsou s firmou dlouho, s těmi, kteří přibyli nedávno. Zjistíte, že samotné slovo nový potřebuje definici, a že podle toho, kterou zvolíte, dostanete výrazně jinou skupinu i jiný závěr.",
+        "Vyberte si definici, sestavte skupiny a porovnejte jejich velikost, marži a nákupní aktivitu. Rozhodněte, jestli firma novými zákazníky kvalitativně nahrazuje ty, kteří odcházejí."
+      ],
+      "odpoved": {
+        "nadpis": "Odpověď",
+        "odstavce": [
+          "Data začínají rokem 2021, takže „dlouholetý“ znamená nejvýš „aktivní už v roce 2021“. Definice nového zákazníka mění výsledek zásadně: <strong>nový = první nákup v roce 2026</strong> dává {pocetNovych2026} zákazníků s {trzbyNovych2026} tržeb, <strong>nový = první nákup 2022–2026</strong> dává {zakaznikuOd2022} zákazníků, z nichž v roce 2026 nakupuje jen {aktivnichOd2022} (medián {medianFaktur} faktury za rok).",
+          "Volím první definici, protože jen ta zachytí, kdo letos opravdu přibyl. Kvalitativně noví zákazníci odcházející <strong>nenahrazují</strong>: mají marži {marzeNovych}, odešlí měli {marzeOdeslych}. {novy} nahradil {podilTrzeb} tržeb odešlého {odesly}, ale jen {podilMarze} jeho marže.",
+          "Kupuje z velké části stejný sortiment ({shodnychPolozek} shodných položek, {podilShodnych} jeho tržeb), ale za ceny o {cenovyRozdil} nižší. Že jde o přesun téhož obchodu k levnějšímu odběrateli, je moje hypotéza – data ji podporují, ale nedokazují."
+        ]
+      },
+      "kohorty": {
+        "nadpis": "Kohorty podle roku prvního nákupu",
+        "popis": "Kolik zákazníků poprvé nakoupilo v daném roce a kolik z nich je aktivních (čisté tržby > 0) v roce 2026. Většina „nových“ z let 2022–2025 jsou jednorázoví drobní zákazníci.",
+        "sloupce": {
+          "prvniRok": "Rok prvního nákupu",
+          "zakazniku": "Zákazníků",
+          "aktivnich2026": "Aktivních 2026",
+          "trzby2026": "Tržby 2026"
+        }
+      },
+      "skupiny": {
+        "nadpis": "Srovnání skupin: velikost, marže, nákupní aktivita",
+        "sloupce": {
+          "skupina": "Skupina",
+          "pocet": "Počet",
+          "trzby": "Tržby",
+          "marzePct": "Marže %",
+          "medianFaktur": "Medián faktur",
+          "medianTrzeb": "Medián tržeb"
+        },
+        "nazvy": {
+          "dlouholeti": "Dlouholetí (od 2021), aktivní 2026",
+          "novi2026": "Noví = první nákup v roce 2026",
+          "novi2022": "Noví = první nákup 2022–2026, aktivní 2026",
+          "odesli": "Odešlí po 2025 (hodnoty za rok 2025)"
+        }
+      },
+      "nahrada": {
+        "nadpis": "Největší nový vs. největší odešlý: {novy} a {odesly}",
+        "popis": "Shodné položky = položky, které nový zákazník koupil v roce 2026 a odešlý v roce 2025. Cenový rozdíl porovnává tržby nového zákazníka se stejným množstvím za ceny odešlého: {cenovyRozdil}.",
+        "sloupce": {
+          "ukazatel": "",
+          "odesly": "Odešlý: {nazev}",
+          "novy": "Nový: {nazev}"
+        },
+        "radky": {
+          "rok": "Rok",
+          "rokOdesly": "2025 (poslední celý)",
+          "rokNovy": "2026 (první)",
+          "trzby": "Tržby",
+          "marze": "Marže",
+          "marzePct": "Marže %",
+          "faktur": "Faktur"
+        }
+      }
+    },
+    "strukturalni-zmena": {
+      "nazev": "Najděte strukturální změnu",
+      "zadani": [
+        "Najděte v období 2021 až 2026 okamžik, kdy se nějaká důležitá část podnikání začala chovat jinak než předtím, a nevrátila se. Nejde o jeden mimořádný měsíc.",
+        "Ukažte, jak to vypadalo před změnou, kdy k ní přibližně došlo a jak to vypadá potom. Navrhněte vysvětlení a jasně oddělte, co dokazují data a co je vaše hypotéza."
+      ],
+      "mesic": "{mesic}/{rok}",
+      "a": " a ",
+      "odpoved": {
+        "nadpis": "Odpověď: konec nadnárodního retailu (přelom 2021/2022)",
+        "odstavce": [
+          "<strong>Před:</strong> v 1.–3. čtvrtletí 2021 nakupovalo {zakaznikuMin}–{zakaznikuMax} zahraničních řetězců (ODBER_SKUP = „Nadnarodni retail“) v průměru za {predNadnarodniRetail} za čtvrtletí. Export dělal {predExport} a skupina V {predSkupinaV} za čtvrtletí.",
+          "<strong>Kdy:</strong> od října 2021 tržby klesají, v prosinci jsou na {trzbyProsinec2021}, v měsících {zaporneMesice} se zápornou marží. Naposledy nakoupili v {posledniMesic} ({posledniTrzby}, {posledniZakazniku} zákazníci).",
+          "<strong>Po:</strong> od 2. čtvrtletí 2022 nula a už se to nevrátilo. Celkové tržby jsou v průměru {poCelkem} za čtvrtletí místo {predCelkem}, export {poExport}, skupina V {poSkupinaV} a skupina O {poSkupinaO} místo {predSkupinaO}."
+        ]
+      },
+      "ctvrtletniVyvoj": {
+        "nadpis": "Čtvrtletní tržby: celkem, nadnárodní retail a export",
+        "popis": "Zlom je vidět v Q4 2021 – Q1 2022. Po něm se celkové tržby ustálily na nové, nižší úrovni a nadnárodní retail se už neobjevil.",
+        "serie": {
+          "celkem": "Tržby celkem",
+          "nadnarodni": "Nadnárodní retail",
+          "export": "Export (REGION = export)"
+        },
+        "sloupce": {
+          "ctvrtleti": "Čtvrtletí",
+          "celkem": "Celkem",
+          "nadnarodniRetail": "Nadnárodní retail",
+          "zakaznikuNadnarodniRetail": "Zákazníků NR",
+          "export": "Export",
+          "skupinaV": "Skupina V",
+          "skupinaO": "Skupina O"
+        }
+      },
+      "konec": {
+        "nadpis": "Měsíc po měsíci: jak nadnárodní retail skončil",
+        "sloupce": {
+          "mesic": "Měsíc",
+          "trzby": "Tržby",
+          "marzePct": "Marže %",
+          "zakazniku": "Zákazníků"
+        }
+      },
+      "predAPo": {
+        "nadpis": "Před a po: průměr za čtvrtletí",
+        "popis": "2021 Q4 a 2022 Q1 jsou přechodové období a do průměrů nevstupují.",
+        "obdobi": {
+          "pred": "Před: 2021 Q1–Q3",
+          "po": "Po: 2022 Q2 – 2026 Q4"
+        },
+        "sloupce": {
+          "obdobi": "Období",
+          "ctvrtleti": "Čtvrtletí",
+          "celkem": "Celkem",
+          "nadnarodniRetail": "Nadnárodní retail",
+          "export": "Export",
+          "skupinaV": "Skupina V",
+          "skupinaO": "Skupina O",
+          "marzePct": "Marže %"
+        }
+      },
+      "coKupoval": {
+        "nadpis": "Co nadnárodní retail kupoval (2021)",
+        "sloupce": {
+          "skupina": "Skupina PS1",
+          "trzby": "Tržby od NR",
+          "podil": "Podíl NR na skupině",
+          "marze": "Marže % u NR"
+        }
+      },
+      "dukazyAHypoteza": {
+        "nadpis": "Co dokazují data a co je hypotéza",
+        "odstavce": [
+          "<strong>Data dokazují:</strong> kdy se změna stala (Q4 2021 – Q1 2022), o koho šlo (zákazníci skupiny „Nadnarodni retail“) a co kupovali – {podilSkupinyV} skupiny V a {podilSkupinyO} skupiny O, tu se zápornou marží {marzeSkupinyO}. Dokazují také, že se nevrátili.",
+          "<strong>Hypotéza:</strong> konec smluv nebo vědomý odchod z nevýdělečného obchodu. Záporná marže v posledních měsících tomu odpovídá, ale kdo od koho odešel, z dat nepoznáme."
+        ]
+      }
+    },
+    "sezonnost": {
+      "nazev": "Sezónnost není jedna",
+      "zadani": [
+        "Celkové tržby mají sezónní profil. To neznamená, že ho mají všechny části firmy stejný.",
+        "Porovnejte sezónnost aspoň tří vhodně zvolených skupin a najděte případ, kdy celofiremní průměr skrývá výrazně odlišné chování jedné z nich. Vysvětlete, proč na tom záleží při plánování výroby."
+      ],
+      "mesice": [
+        "leden",
+        "únor",
+        "březen",
+        "duben",
+        "květen",
+        "červen",
+        "červenec",
+        "srpen",
+        "září",
+        "říjen",
+        "listopad",
+        "prosinec"
+      ],
+      "zkratkyMesicu": [
+        "led",
+        "úno",
+        "bře",
+        "dub",
+        "kvě",
+        "čvn",
+        "čvc",
+        "srp",
+        "zář",
+        "říj",
+        "lis",
+        "pro"
+      ],
+      "odpoved": {
+        "nadpis": "Odpověď",
+        "odstavce": [
+          "Index 100 = průměrný měsíc v letech 2022–2026 (rok 2021 vynechávám kvůli nadnárodnímu retailu, který profil zkresluje). Porovnávám tři největší produktové skupiny PS1: <strong>S</strong> (sešity a bloky), <strong>O</strong> (obaly – krabice, obálky, fólie) a <strong>P</strong> (psací potřeby). Názvy skupin jsem odvodil z nejprodávanějších položek, v datech nejsou.",
+          "Celofiremní profil skrývá, že skupina <strong>O má vrchol v lednu ({oLeden}) a únoru ({oUnor}) a propad v červenci ({oCervenec})</strong>, tedy skoro opačně než sešity (leden {sLeden}, květen {sKveten}, červenec {sCervenec}). Skupina P nemá prosincový propad – v prosinci má index {pProsinec} proti {celkemProsinec} u celé firmy, zato v únoru a dubnu klesá víc než průměr.",
+          "<strong>Proč na tom záleží při plánování výroby:</strong> kdo plánuje podle celkového profilu, v lednu podcení obaly o {odchylkaLeden} a v únoru o {odchylkaUnor}, a naopak nadhodnotí sešity. Jde o jiné linky a jiný materiál, takže kapacity a zásoby je potřeba plánovat zvlášť po skupinách, ne podle průměru."
+        ]
+      },
+      "indexy": {
+        "nadpis": "Sezónní index podle měsíce: celkem vs. skupiny S, O, P",
+        "serie": {
+          "celkem": "Celá firma",
+          "s": "S – sešity a bloky",
+          "o": "O – obaly",
+          "p": "P – psací potřeby"
+        },
+        "sloupce": {
+          "mesic": "Měsíc",
+          "celkem": "Celkem",
+          "s": "S",
+          "o": "O",
+          "p": "P",
+          "velkoobchod": "Velkoobchod",
+          "retezce": "Řetězce"
+        }
+      },
+      "nazvySkupin": {
+        "nadpis": "Z čeho jsou odvozené názvy skupin",
+        "popis": "Tři nejprodávanější položky každé skupiny v letech 2022–2026.",
+        "sloupce": {
+          "skupina": "Skupina",
+          "polozka": "Položka",
+          "trzby": "Tržby 2022–2026"
+        }
+      }
+    },
+    "predikce-zakazniku": {
+      "nazev": "Kdo u nás nakoupí i příští rok?",
+      "zadani": [
+        "Je 31. prosince 2026 a máte odhadnout, kteří odběratelé budou aktivní i v roce 2027. Data za rok 2027 nemáte, takže si postavte historický experiment: použijte data do konce roku 2025 a ověřte předpověď na roce 2026.",
+        "Můžete použít jednoduché pravidlo, skóre i model. Složitější řešení není automaticky lepší. Vyhodnoťte ho na období, které při tvorbě nevidělo."
+      ],
+      "pravidla": [
+        "Zůstanou všichni",
+        "Aspoň 2 faktury v roce",
+        "Aktivní aspoň 3. rok",
+        "Aspoň 2 faktury nebo aktivní aspoň 3. rok",
+        "Poslední nákup nejvýš 180 dní před koncem roku",
+        "Tržby v roce aspoň 50 tis. Kč"
+      ],
+      "experiment": {
+        "nadpis": "Návrh experimentu",
+        "odstavce": [
+          "<strong>Populace:</strong> zákazníci s kladnými čistými tržbami v roce Y. <strong>Cíl:</strong> má kladné tržby i v roce Y + 1. Pravidla jsem ladil na přechodech 2022→23, 2023→24 a 2024→25 (přechod 2021→22 vynechávám, je zkreslený koncem nadnárodního retailu). <strong>Test</strong> je přechod 2025→26 ({testZakazniku} zákazníků), který při výběru pravidla nebyl vidět. Pravidlo se vybírá jen podle průměru na ladění.",
+          "Kandidáti jsou záměrně jednoduchá pravidla – počet faktur, délka vztahu, doba od posledního nákupu, objem. Na šesti letech dat a pár stovkách zákazníků by složitější model jen přeučil šum."
+        ]
+      },
+      "populace": {
+        "nadpis": "Populace v jednotlivých přechodech",
+        "sloupce": {
+          "prechod": "Přechod",
+          "aktivnich": "Aktivních zákazníků",
+          "zustalo": "Zůstalo",
+          "odeslo": "Odešlo",
+          "podilOdchodu": "Podíl odchodů"
+        },
+        "prechodTest": "{od} → {do} (test)",
+        "prechodLadeni": "{od} → {do} (ladění)"
+      },
+      "presnostPravidel": {
+        "nadpis": "Přesnost kandidátních pravidel",
+        "popis": "Přesnost = podíl zákazníků, u kterých pravidlo správně předpovědělo, zda zůstanou. Zvýrazněné pravidlo má nejlepší průměr na ladění.",
+        "sloupce": {
+          "pravidlo": "Pravidlo „zůstane, pokud …“",
+          "vyraz": "SQL výraz",
+          "presnost2022": "2022→23",
+          "presnost2023": "2023→24",
+          "presnost2024": "2024→25",
+          "prumerLadeni": "Průměr ladění",
+          "test": "Test 2025→26"
+        }
+      },
+      "vysledek": {
+        "nadpis": "Výsledek",
+        "zvolene": "Zvolené pravidlo: <strong>„{pravidlo}“</strong> – na ladění mělo nejlepší průměr ({presnostLadeni}). Na testu 2025→26 dosáhlo <strong>{presnostTest}</strong>. Pravidlo „zůstanou všichni“ má na testu {presnostVsichni}, takže zlepšení je jen {zlepseni} – podrobně v otázce 9.",
+        "lepsiNaTestu": "Pravidlo „{pravidlo}“ by na testu vyšlo lépe ({presnostTest}), ale vybírat podle testu by bylo podvádění – test by pak přestal být nezávislý.",
+        "varovani": "Pozor: otázka 9 používá pravidlo „{pravidlo}“, které už není nejlepší na ladění."
+      }
+    },
+    "presnost-modelu": {
+      "nazev": "Model má přesnost 90 procent. Je dobrý?",
+      "zadani": [
+        "Výsledek předchozí úlohy popište dvakrát. Technicky – přesnost, přesnost kladné předpovědi, úplnost, matice záměn. A obchodně: obchodníci mají kapacitu obvolat dvacet odběratelů, které mají obvolat a proč.",
+        "Nejdřív ale spočítejte, jaké přesnosti dosáhne pravidlo „zůstanou všichni“. Teprve proti němu má smysl cokoli poměřovat."
+      ],
+      "zaklad": {
+        "nadpis": "Nejdřív srovnávací základ",
+        "text": "Pravidlo „zůstanou všichni“ má na testu 2025→26 přesnost <strong>{presnostVsichni}</strong> – odešlo jen {odesli} z {zakazniku} zákazníků. Pravidlo z otázky 8 („{pravidlo}“) má {presnost}, tedy lepší jen o {rozdil}. Vysoká přesnost tu nic neznamená: model, který neumí nic, má skoro stejnou. Proto „90 %“ samo o sobě neříká, jestli je model dobrý."
+      },
+      "ukazatele": {
+        "presnostVsichni": "Přesnost „zůstanou všichni“",
+        "presnost": "Přesnost pravidla",
+        "presnostKladne": "Přesnost kladné předpovědi",
+        "presnostKladnePoznamka": "z označených „odejde“ opravdu odešlo",
+        "uplnost": "Úplnost",
+        "uplnostPoznamka": "kolik skutečných odchodů pravidlo zachytilo"
+      },
+      "matice": {
+        "nadpis": "Matice záměn (test 2025→26, kladná třída = „odejde“)",
+        "predikceOdejde": "Předpověď: odejde",
+        "predikceZustane": "Předpověď: zůstane",
+        "sloupce": {
+          "predikce": "",
+          "odesel": "Skutečně odešel",
+          "zustal": "Skutečně zůstal"
+        }
+      },
+      "obchodniPohled": {
+        "nadpis": "Obchodní pohled: co pravidlo zachytí a co přehlédne",
+        "popis": "Zachycení odchodci měli dohromady {marzeZachycenych} marže, přehlédnutí {marzePrehlednutych} – z toho sám {nejvetsiPrehlednuty} {marzeNejvetsiho}. Pravidlo chytá jen drobné jednorázové zákazníky; velký odchod nepozná, protože velký zákazník má vždy hodně faktur a dlouhou historii.",
+        "sloupce": {
+          "odchodce": "Přehlédnutý odchodce",
+          "trzby2025": "Tržby 2025",
+          "marze2025": "Marže 2025",
+          "faktur2025": "Faktur 2025",
+          "aktivnichLet": "Aktivních let"
+        }
+      },
+      "predikce2027": {
+        "nadpis": "Předpověď na rok 2027: {pocet} zákazníků označených „odejde“",
+        "popis": "Jejich marže za rok 2026 je dohromady {marze} – volat jim nemá obchodní smysl.",
+        "sloupce": {
+          "odberatel": "Odběratel",
+          "trzby2026": "Tržby 2026",
+          "marze2026": "Marže 2026",
+          "faktur2026": "Faktur 2026",
+          "aktivnichLet": "Aktivních let"
+        }
+      },
+      "obvolat": {
+        "nadpis": "Koho obvolat: 20 hovorů podle hodnoty v sázce",
+        "popis": "Místo výstupu pravidla rozděluji kapacitu podle toho, kolik marže je v sázce: udržet největší, rozvinout největšího nového, zkusit získat zpět největšího odešlého a doplnit slábnoucími z otázky 4.",
+        "sloupce": {
+          "poradi": "#",
+          "odberatel": "Odběratel",
+          "duvod": "Proč volat",
+          "marzeVSazce": "Marže v sázce"
+        },
+        "duvody": [
+          "Udržet: největší podíl na marži 2026",
+          "Nový: zvednout ceny a marži",
+          "Získat zpět: v roce 2026 nenakoupil",
+          "Slábnoucí (kritéria {kriteria})"
+        ]
+      }
+    },
+    "klamave-cislo": {
+      "nazev": "Najděte pravdivé číslo, kterým se dá vedení oklamat",
+      "zadani": [
+        "Najděte v datech číslo, které je spočítané správně, a přesto by z něj šlo vyvodit výrazně zavádějící závěr. Číslo nesmíte zfalšovat.",
+        "Ukažte zavádějící tvrzení, číslo, které ho zdánlivě podporuje, informaci, která ho staví do jiného světla, a korektnější výklad. Nesmí jít o opakování něčeho, co jste počítali v úlohách výš."
+      ],
+      "tvrzeni": {
+        "nadpis": "Zavádějící tvrzení",
+        "text": "„V roce 2026 explodovaly dobropisy. Máme problém s reklamacemi.“"
+      },
+      "ukazatele": {
+        "dobropisy2026": "Dobropisy 2026",
+        "dobropisy2026Poznamka": "v roce 2025 {dobropisy2025}",
+        "podilNaTrzbach": "Dobropisy / čisté tržby 2026",
+        "stornovanaDvojice": "Z toho jediná stornovaná dvojice",
+        "bezStorna": "Dobropisy 2026 bez storna",
+        "bezStornaPoznamka": "{podil} hrubé fakturace"
+      },
+      "cislo": {
+        "nadpis": "Číslo, které tvrzení zdánlivě podporuje",
+        "popis": "Dobropisy (doklady DB…) v roce 2026 jsou {dobropisy2026} Kč, tedy {podil} čistých tržeb, zatímco v roce 2025 jen {dobropisy2025}. Číslo je spočítané správně.",
+        "sloupce": {
+          "rok": "Rok",
+          "hrubaFakturace": "Hrubá fakturace (FA)",
+          "dobropisy": "Dobropisy (DB)",
+          "cisteTrzby": "Čisté tržby",
+          "podilNaFakturaci": "Dobropisy / hrubá fakturace",
+          "bezStorna": "Dobropisy bez storna",
+          "podilBezStorna": "Bez storna / hrubá fakturace"
+        }
+      },
+      "jineSvetlo": {
+        "nadpis": "Informace, která to staví do jiného světla",
+        "popis": "{storno} z dobropisů je jediná dvojice dokladů pro {odberatel}: faktura {faktura} z {datumFaktury} na {mnozstvi} ks položky „{polozka}“ za {cena} Kč/ks a dobropis {dobropis} z {datumDobropisu}, které se přesně vyruší. Jde zjevně o stornovanou chybnou fakturu, ne o reklamaci.",
+        "sloupce": {
+          "doklad": "Doklad",
+          "datum": "Datum",
+          "odberatel": "Odběratel",
+          "polozka": "Položka",
+          "mnozstvi": "Množství",
+          "cena": "Cena / ks",
+          "castka": "Částka"
+        },
+        "odberatel": "{odberatel} ({zeme})"
+      },
+      "nejvetsiRadky": {
+        "nadpis": "Pro srovnání: největší řádky v celé tabulce",
+        "popis": "Řádky stornované dvojice jsou {nasobek}× větší než jakýkoli jiný řádek v datech ({doklad}, {castka}).",
+        "sloupce": {
+          "doklad": "Doklad",
+          "odberatel": "Odběratel",
+          "castka": "Částka"
+        }
+      },
+      "vyklad": {
+        "nadpis": "Korektnější výklad",
+        "odstavce": [
+          "Bez stornované dvojice jsou dobropisy 2026 {dobropisyBezStorna}, tedy {podil2026} hrubé fakturace (v roce 2025 to bylo {podil2025}). Dobropisy tedy skutečně rostou, ale z velmi malého základu. Stojí za sledování, nejde o krizi reklamací.",
+          "Stejná dvojice zároveň nafukuje hrubou fakturaci 2026 na {hrubaFakturace} – kdo by sledoval „fakturaci“ místo čistých tržeb, viděl by naopak rekordní růst."
+        ]
+      }
+    }
+  }
+}

@@ -14,8 +14,10 @@ import {
   seznamKObvolaniSql,
 } from "@/lib/analyses/d9-presnost-modelu";
 import { formatMil, formatPb, formatPct } from "@/lib/format";
+import { fill, rich, texts } from "@/lib/texts";
 
 const file = "src/lib/analyses/d9-presnost-modelu.ts";
+const t = texts.otazky["presnost-modelu"];
 
 export default async function Page() {
   const [matice, prehlednuti, predikce2027, kObvolani] = await Promise.all([
@@ -34,99 +36,101 @@ export default async function Page() {
   const marze2027 = predikce2027.reduce((sum, row) => sum + row.marze_2026, 0);
 
   const radkyMatice = [
-    { predikce: "Předpověď: odejde", odesel: matice.predikce_odejde_odesel, zustal: matice.predikce_odejde_zustal },
-    { predikce: "Předpověď: zůstane", odesel: matice.predikce_zustane_odesel, zustal: matice.predikce_zustane_zustal },
+    { predikce: t.matice.predikceOdejde, odesel: matice.predikce_odejde_odesel, zustal: matice.predikce_odejde_zustal },
+    { predikce: t.matice.predikceZustane, odesel: matice.predikce_zustane_odesel, zustal: matice.predikce_zustane_zustal },
   ];
 
   return (
     <QuestionPage slug="presnost-modelu">
-      <Interpretation title="Nejdřív srovnávací základ">
+      <Interpretation title={t.zaklad.nadpis}>
         <p>
-          Pravidlo „zůstanou všichni“ má na testu 2025→26 přesnost <strong>{formatPct(presnostVsichni)}</strong> – odešlo
-          jen {odesli} z {matice.zakazniku} zákazníků. Pravidlo z otázky 8 („{vybranePravidlo.nazev}“) má{" "}
-          {formatPct(presnost)}, tedy lepší jen o {formatPb(presnost - presnostVsichni)}. Vysoká přesnost tu nic
-          neznamená: model, který neumí nic, má skoro stejnou. Proto „90 %“ samo o sobě neříká, jestli je model dobrý.
+          {rich(t.zaklad.text, {
+            presnostVsichni: formatPct(presnostVsichni),
+            odesli,
+            zakazniku: matice.zakazniku,
+            pravidlo: texts.otazky["predikce-zakazniku"].pravidla[vybranePravidlo],
+            presnost: formatPct(presnost),
+            rozdil: formatPb(presnost - presnostVsichni),
+          })}
         </p>
       </Interpretation>
 
       <StatGrid>
-        <Stat label="Přesnost „zůstanou všichni“" value={formatPct(presnostVsichni)} />
-        <Stat label="Přesnost pravidla" value={formatPct(presnost)} />
-        <Stat label="Přesnost kladné předpovědi" value={formatPct(presnostKladne)} note="z označených „odejde“ opravdu odešlo" />
-        <Stat label="Úplnost" value={formatPct(uplnost)} note="kolik skutečných odchodů pravidlo zachytilo" />
+        <Stat label={t.ukazatele.presnostVsichni} value={formatPct(presnostVsichni)} />
+        <Stat label={t.ukazatele.presnost} value={formatPct(presnost)} />
+        <Stat label={t.ukazatele.presnostKladne} value={formatPct(presnostKladne)} note={t.ukazatele.presnostKladnePoznamka} />
+        <Stat label={t.ukazatele.uplnost} value={formatPct(uplnost)} note={t.ukazatele.uplnostPoznamka} />
       </StatGrid>
 
-      <Evidence
-        title="Matice záměn (test 2025→26, kladná třída = „odejde“)"
-        sources={[{ fn: "getMaticeZamen", file, sql: maticeZamenSql }]}
-      >
+      <Evidence title={t.matice.nadpis} sources={[{ fn: "getMaticeZamen", file, sql: maticeZamenSql }]}>
         <DataTable
           rows={radkyMatice}
           rowKey={(r) => r.predikce}
           columns={[
-            { label: "", render: (r) => <span className="font-medium">{r.predikce}</span> },
-            { label: "Skutečně odešel", render: (r) => r.odesel, align: "right" },
-            { label: "Skutečně zůstal", render: (r) => r.zustal, align: "right" },
+            { label: t.matice.sloupce.predikce, render: (r) => <span className="font-medium">{r.predikce}</span> },
+            { label: t.matice.sloupce.odesel, render: (r) => r.odesel, align: "right" },
+            { label: t.matice.sloupce.zustal, render: (r) => r.zustal, align: "right" },
           ]}
         />
       </Evidence>
 
       <Evidence
-        title="Obchodní pohled: co pravidlo zachytí a co přehlédne"
-        description={
-          <>
-            Zachycení odchodci měli dohromady {formatMil(matice.marze_zachycenych_odchodcu)} MARZE, přehlédnutí{" "}
-            {formatMil(matice.marze_prehlednutych_odchodcu)} – z toho sám {nejvetsiPrehlednuty.nazev}{" "}
-            {formatMil(nejvetsiPrehlednuty.marze_2025)}. Pravidlo chytá jen drobné jednorázové zákazníky; velký odchod
-            nepozná, protože velký zákazník má vždy hodně faktur a dlouhou historii.
-          </>
-        }
+        title={t.obchodniPohled.nadpis}
+        description={fill(t.obchodniPohled.popis, {
+          marzeZachycenych: formatMil(matice.marze_zachycenych_odchodcu),
+          marzePrehlednutych: formatMil(matice.marze_prehlednutych_odchodcu),
+          nejvetsiPrehlednuty: nejvetsiPrehlednuty.nazev,
+          marzeNejvetsiho: formatMil(nejvetsiPrehlednuty.marze_2025),
+        })}
         sources={[{ fn: "getPrehlednutiOdchodci", file, sql: prehlednutiOdchodciSql }]}
       >
         <DataTable
           rows={prehlednuti}
           rowKey={(r) => r.nazev}
           columns={[
-            { label: "Přehlédnutý odchodce", render: (r) => <span className="font-medium">{r.nazev}</span> },
-            { label: "Tržby 2025", render: (r) => formatMil(r.trzby_2025), align: "right" },
-            { label: "MARZE 2025", render: (r) => formatMil(r.marze_2025), align: "right" },
-            { label: "Faktur 2025", render: (r) => r.faktur_2025, align: "right" },
-            { label: "Aktivních let", render: (r) => r.aktivnich_roku, align: "right" },
+            { label: t.obchodniPohled.sloupce.odchodce, render: (r) => <span className="font-medium">{r.nazev}</span> },
+            { label: t.obchodniPohled.sloupce.trzby2025, render: (r) => formatMil(r.trzby_2025), align: "right" },
+            { label: t.obchodniPohled.sloupce.marze2025, render: (r) => formatMil(r.marze_2025), align: "right" },
+            { label: t.obchodniPohled.sloupce.faktur2025, render: (r) => r.faktur_2025, align: "right" },
+            { label: t.obchodniPohled.sloupce.aktivnichLet, render: (r) => r.aktivnich_roku, align: "right" },
           ]}
         />
       </Evidence>
 
       <Evidence
-        title={`Předpověď na rok 2027: ${predikce2027.length} zákazníků označených „odejde“`}
-        description={`Dohromady mají ${formatMil(marze2027)} MARZE 2026 – volat jim nemá obchodní smysl.`}
+        title={fill(t.predikce2027.nadpis, { pocet: predikce2027.length })}
+        description={fill(t.predikce2027.popis, { marze: formatMil(marze2027) })}
         sources={[{ fn: "getPredikce2027", file, sql: predikce2027Sql }]}
       >
         <DataTable
           rows={predikce2027}
           rowKey={(r) => r.nazev}
           columns={[
-            { label: "Odběratel", render: (r) => r.nazev },
-            { label: "Tržby 2026", render: (r) => formatMil(r.trzby_2026), align: "right" },
-            { label: "MARZE 2026", render: (r) => formatMil(r.marze_2026), align: "right" },
-            { label: "Faktur 2026", render: (r) => r.faktur_2026, align: "right" },
-            { label: "Aktivních let", render: (r) => r.aktivnich_roku, align: "right" },
+            { label: t.predikce2027.sloupce.odberatel, render: (r) => r.nazev },
+            { label: t.predikce2027.sloupce.trzby2026, render: (r) => formatMil(r.trzby_2026), align: "right" },
+            { label: t.predikce2027.sloupce.marze2026, render: (r) => formatMil(r.marze_2026), align: "right" },
+            { label: t.predikce2027.sloupce.faktur2026, render: (r) => r.faktur_2026, align: "right" },
+            { label: t.predikce2027.sloupce.aktivnichLet, render: (r) => r.aktivnich_roku, align: "right" },
           ]}
         />
       </Evidence>
 
       <Evidence
-        title="Koho obvolat: 20 hovorů podle hodnoty v sázce"
-        description="Místo výstupu pravidla rozděluji kapacitu podle toho, kolik MARZE je v sázce: udržet největší, rozvinout největšího nového, zkusit získat zpět největšího odešlého a doplnit slábnoucími z otázky 4."
+        title={t.obvolat.nadpis}
+        description={t.obvolat.popis}
         sources={[{ fn: "getSeznamKObvolani", file, sql: seznamKObvolaniSql }]}
       >
         <DataTable
           rows={kObvolani}
           rowKey={(r) => r.nazev}
           columns={[
-            { label: "#", render: (r) => kObvolani.indexOf(r) + 1, align: "right" },
-            { label: "Odběratel", render: (r) => <span className="font-medium">{r.nazev}</span> },
-            { label: "Proč volat", render: (r) => r.duvod },
-            { label: "MARZE v sázce", render: (r) => formatMil(r.marze_v_sazce), align: "right" },
+            { label: t.obvolat.sloupce.poradi, render: (r) => kObvolani.indexOf(r) + 1, align: "right" },
+            { label: t.obvolat.sloupce.odberatel, render: (r) => <span className="font-medium">{r.nazev}</span> },
+            {
+              label: t.obvolat.sloupce.duvod,
+              render: (r) => fill(t.obvolat.duvody[r.priorita - 1], { kriteria: r.kriteria ?? "" }),
+            },
+            { label: t.obvolat.sloupce.marzeVSazce, render: (r) => formatMil(r.marze_v_sazce), align: "right" },
           ]}
         />
       </Evidence>

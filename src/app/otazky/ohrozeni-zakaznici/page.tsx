@@ -4,26 +4,16 @@ import { Interpretation, QuestionPage } from "@/components/question-page";
 import { Flag } from "@/components/stat";
 import { getOhrozeniZakaznici, ohrozeniZakazniciSql, type OhrozenyZakaznik } from "@/lib/analyses/b4-ohrozeni-zakaznici";
 import { formatDate, formatDecimal, formatMil } from "@/lib/format";
+import { fill, rich, texts } from "@/lib/texts";
 
 const file = "src/lib/analyses/b4-ohrozeni-zakaznici.ts";
+const t = texts.otazky["ohrozeni-zakaznici"];
 
-const kriteria: { kod: string; popis: string; splnuje: (row: OhrozenyZakaznik) => boolean }[] = [
-  { kod: "A", popis: "tržby 2026 jsou pod 60 % tržeb 2025", splnuje: (r) => r.a_propad_trzeb },
-  {
-    kod: "B",
-    popis: "nenakoupil přes 90 dní a zároveň déle než trojnásobek svého obvyklého intervalu mezi nákupy",
-    splnuje: (r) => r.b_dlouho_nenakoupil,
-  },
-  {
-    kod: "C",
-    popis: "faktur ve 2. pololetí 2026 je méně než polovina proti 2. pololetí 2025",
-    splnuje: (r) => r.c_mene_objednavek,
-  },
-  {
-    kod: "D",
-    popis: "tržby klesají dva roky po sobě a v roce 2026 jsou pod 70 % roku 2024",
-    splnuje: (r) => r.d_dlouhodoby_pokles,
-  },
+const kriteria: { kod: keyof typeof t.kriteria; splnuje: (row: OhrozenyZakaznik) => boolean }[] = [
+  { kod: "A", splnuje: (r) => r.a_propad_trzeb },
+  { kod: "B", splnuje: (r) => r.b_dlouho_nenakoupil },
+  { kod: "C", splnuje: (r) => r.c_mene_objednavek },
+  { kod: "D", splnuje: (r) => r.d_dlouhodoby_pokles },
 ];
 
 export default async function Page() {
@@ -35,57 +25,57 @@ export default async function Page() {
 
   return (
     <QuestionPage slug="ohrozeni-zakaznici">
-      <Interpretation title="Definice ohroženého zákazníka">
-        <p>
-          Za ohroženého považuji odběratele, který v roce 2025 nakoupil aspoň za 100 tis. Kč (je o co přijít) a splňuje
-          aspoň jedno z kritérií. „Dnešek“ je 31. 12. 2026. Pořadí je podle MARZE 2025 – podle toho, co je v sázce.
-        </p>
+      <Interpretation title={t.definice.nadpis}>
+        <p>{t.definice.uvod}</p>
         <ul className="list-none pl-0">
           {kriteria.map((k) => (
-            <li key={k.kod}>
-              <strong>{k.kod}:</strong> {k.popis}
-            </li>
+            <li key={k.kod}>{rich(t.definice.kriterium, { kod: k.kod, popis: t.kriteria[k.kod] })}</li>
           ))}
         </ul>
       </Interpretation>
 
       <Evidence
-        title={`Seznam k prověření (${zakaznici.length} odběratelů)`}
-        description="✔ = kritérium splněno. Obvyklý interval je medián dní mezi po sobě jdoucími nákupními dny za celé období."
+        title={fill(t.seznam.nadpis, { pocet: zakaznici.length })}
+        description={t.seznam.popis}
         sources={[{ fn: "getOhrozeniZakaznici", file, sql: ohrozeniZakazniciSql }]}
       >
         <DataTable
           rows={zakaznici}
           rowKey={(r) => r.odber_id}
           columns={[
-            { label: "Odběratel", render: (r) => <span className="font-medium">{r.nazev}</span> },
+            { label: t.seznam.sloupce.odberatel, render: (r) => <span className="font-medium">{r.nazev}</span> },
             {
-              label: "Tržby 24 → 25 → 26",
-              render: (r) => [r.trzby_2024, r.trzby_2025, r.trzby_2026].map(formatMil).join(" → "),
+              label: t.seznam.sloupce.trzby,
+              render: (r) => [r.trzby_2024, r.trzby_2025, r.trzby_2026].map(formatMil).join(texts.spolecne.sipka),
               align: "right",
             },
-            { label: "MARZE 2025", render: (r) => formatMil(r.marze_2025), align: "right" },
-            { label: "Poslední nákup", render: (r) => formatDate(r.posledni_nakup), align: "right" },
-            { label: "Obvyklý interval", render: (r) => `${formatDecimal(r.obvykly_interval_dni)} d`, align: "right" },
-            { label: "Faktur 2. pol. 25 → 26", render: (r) => `${r.faktur_2p_2025} → ${r.faktur_2p_2026}`, align: "right" },
+            { label: t.seznam.sloupce.marze2025, render: (r) => formatMil(r.marze_2025), align: "right" },
+            { label: t.seznam.sloupce.posledniNakup, render: (r) => formatDate(r.posledni_nakup), align: "right" },
+            {
+              label: t.seznam.sloupce.obvyklyInterval,
+              render: (r) => fill(t.seznam.dni, { dni: formatDecimal(r.obvykly_interval_dni) }),
+              align: "right",
+            },
+            {
+              label: t.seznam.sloupce.faktur,
+              render: (r) => [r.faktur_2p_2025, r.faktur_2p_2026].join(texts.spolecne.sipka),
+              align: "right",
+            },
             ...kriteria.map((k) => ({ label: k.kod, render: (r: OhrozenyZakaznik) => <Flag on={k.splnuje(r)} /> })),
           ]}
         />
       </Evidence>
 
-      <Evidence
-        title="Kolik zákazníků zachytí jednotlivá kritéria"
-        sources={[{ fn: "getOhrozeniZakaznici", file, sql: ohrozeniZakazniciSql }]}
-      >
+      <Evidence title={t.pocetPodleKriterii.nadpis} sources={[{ fn: "getOhrozeniZakaznici", file, sql: ohrozeniZakazniciSql }]}>
         <DataTable
           rows={kriteria}
           rowKey={(k) => k.kod}
           columns={[
-            { label: "Kritérium", render: (k) => <span className="font-medium">{k.kod}</span> },
-            { label: "Popis", render: (k) => k.popis },
-            { label: "Zákazníků", render: (k) => zakaznici.filter(k.splnuje).length, align: "right" },
+            { label: t.pocetPodleKriterii.sloupce.kriterium, render: (k) => <span className="font-medium">{k.kod}</span> },
+            { label: t.pocetPodleKriterii.sloupce.popis, render: (k) => t.kriteria[k.kod] },
+            { label: t.pocetPodleKriterii.sloupce.zakazniku, render: (k) => zakaznici.filter(k.splnuje).length, align: "right" },
             {
-              label: "MARZE 2025 v sázce",
+              label: t.pocetPodleKriterii.sloupce.marzeVSazce,
               render: (k) => formatMil(zakaznici.filter(k.splnuje).reduce((sum, r) => sum + r.marze_2025, 0)),
               align: "right",
             },
@@ -93,16 +83,18 @@ export default async function Page() {
         />
       </Evidence>
 
-      <Interpretation title="Jak by se seznam změnil s jinou definicí">
+      <Interpretation title={t.jinaDefinice.nadpis}>
         <p>
-          Kdybych definici postavil jen na době od posledního nákupu (kritérium B), zbylo by {jenB.length} zákazníků (
-          {jenB.map((r) => r.nazev).join(", ")}) a zmizelo by {pomaluSlabnouci.length} pomalu slábnoucích odběratelů jako{" "}
-          {pomaluSlabnouci
-            .slice(0, 2)
-            .map((r) => r.nazev)
-            .join(" nebo ")}
-          , kteří nakupují pravidelně (obvyklý interval {formatDecimal(pomaluSlabnouci[0]?.obvykly_interval_dni ?? null)} dní),
-          ale meziročně ubírají.
+          {fill(t.jinaDefinice.text, {
+            pocetB: jenB.length,
+            nazvyB: jenB.map((r) => r.nazev).join(texts.spolecne.carka),
+            pocetSlabnoucich: pomaluSlabnouci.length,
+            prikladySlabnoucich: pomaluSlabnouci
+              .slice(0, 2)
+              .map((r) => r.nazev)
+              .join(t.jinaDefinice.nebo),
+            interval: formatDecimal(pomaluSlabnouci[0]?.obvykly_interval_dni ?? null),
+          })}
         </p>
       </Interpretation>
     </QuestionPage>

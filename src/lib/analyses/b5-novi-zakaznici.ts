@@ -16,10 +16,10 @@ const zakaznikRokCte = `zakaznik_rok AS (
 )`;
 
 export const srovnaniSkupinSql = `WITH ${zakaznikRokCte}, skupiny AS (
-  SELECT 1 AS poradi, 'Dlouholetí (od 2021), aktivní 2026' AS skupina, 2026 AS rok, ODBER_ID FROM zakaznik WHERE prvni_rok = 2021 AND aktivni_2026
-  UNION ALL SELECT 2, 'Noví = první nákup v roce 2026', 2026, ODBER_ID FROM zakaznik WHERE prvni_rok = 2026
-  UNION ALL SELECT 3, 'Noví = první nákup 2022–2026, aktivní 2026', 2026, ODBER_ID FROM zakaznik WHERE prvni_rok >= 2022 AND aktivni_2026
-  UNION ALL SELECT 4, 'Odešlí po 2025 (hodnoty za rok 2025)', 2025, ODBER_ID FROM zakaznik WHERE aktivni_2025 AND NOT aktivni_2026
+  SELECT 1 AS poradi, 'dlouholeti' AS skupina, 2026 AS rok, ODBER_ID FROM zakaznik WHERE prvni_rok = 2021 AND aktivni_2026
+  UNION ALL SELECT 2, 'novi2026', 2026, ODBER_ID FROM zakaznik WHERE prvni_rok = 2026
+  UNION ALL SELECT 3, 'novi2022', 2026, ODBER_ID FROM zakaznik WHERE prvni_rok >= 2022 AND aktivni_2026
+  UNION ALL SELECT 4, 'odesli', 2025, ODBER_ID FROM zakaznik WHERE aktivni_2025 AND NOT aktivni_2026
 )
 SELECT s.skupina,
   count(*)::INTEGER AS pocet,
@@ -33,7 +33,7 @@ GROUP BY s.poradi, s.skupina
 ORDER BY s.poradi`;
 
 const srovnaniSkupinSchema = z.object({
-  skupina: z.string(),
+  skupina: z.enum(["dlouholeti", "novi2026", "novi2022", "odesli"]),
   pocet: z.number().int(),
   trzby: z.number(),
   marze_pct: z.number(),

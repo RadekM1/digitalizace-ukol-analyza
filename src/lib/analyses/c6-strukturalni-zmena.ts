@@ -44,8 +44,8 @@ export const getKonecNadnarodnihoRetailu = () => queryRows(konecNadnarodnihoReta
 
 export const predAPoSql = `WITH ctvrtleti AS (
   SELECT ROK, KVARTAL,
-    CASE WHEN ROK = 2021 AND KVARTAL IN ('Q1', 'Q2', 'Q3') THEN 'Před: 2021 Q1–Q3'
-         WHEN ROK > 2022 OR (ROK = 2022 AND KVARTAL <> 'Q1') THEN 'Po: 2022 Q2 – 2026 Q4' END AS obdobi,
+    CASE WHEN ROK = 2021 AND KVARTAL IN ('Q1', 'Q2', 'Q3') THEN 'pred'
+         WHEN ROK > 2022 OR (ROK = 2022 AND KVARTAL <> 'Q1') THEN 'po' END AS obdobi,
     sum(TRZBY_CZK) AS trzby_celkem,
     coalesce(sum(TRZBY_CZK) FILTER (WHERE ODBER_SKUP = 'Nadnarodni retail'), 0) AS trzby_nadnarodni_retail,
     coalesce(sum(TRZBY_CZK) FILTER (WHERE REGION = 'export'), 0) AS trzby_export,
@@ -69,7 +69,7 @@ GROUP BY obdobi
 ORDER BY obdobi DESC`;
 
 const obdobiSchema = z.object({
-  obdobi: z.string(),
+  obdobi: z.enum(["pred", "po"]),
   ctvrtleti: z.number().int(),
   trzby_celkem: z.number(),
   trzby_nadnarodni_retail: z.number(),
