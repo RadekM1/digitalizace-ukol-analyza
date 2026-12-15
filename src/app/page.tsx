@@ -309,13 +309,6 @@ export default async function Home() {
                   </ul>
                 </div>
               ))}
-              <div>
-                <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">{t.zdrojovaData}</h3>
-                <Link href="/data" className="mt-1 block text-sm hover:text-(--series-1) hover:underline">
-                  {t.vsechnyRadky}
-                </Link>
-                <p className="text-xs text-secondary">{t.vsechnyRadkyPopis}</p>
-              </div>
             </div>
           </AccordionContent>
         </AccordionItem>
