@@ -9,7 +9,7 @@ export const sezonniIndexySql = `WITH mesice AS (
     sum(TRZBY_CZK) FILTER (WHERE PS1_SKUPINA = 'P') AS skupina_p,
     sum(TRZBY_CZK) FILTER (WHERE ODBER_SKUP = 'Velkoobchod') AS velkoobchod,
     sum(TRZBY_CZK) FILTER (WHERE ODBER_SKUP = 'Retezce') AS retezce
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   WHERE ROK BETWEEN 2022 AND 2026
   GROUP BY mesic
 )
@@ -37,7 +37,7 @@ export const getSezonniIndexy = () => queryRows(sezonniIndexySql, sezonniIndexSc
 
 export const typickePolozkySql = `WITH polozky AS (
   SELECT PS1_SKUPINA AS skupina, POLOZKA_NAZEV AS polozka, sum(TRZBY_CZK) AS trzby
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   WHERE PS1_SKUPINA IN ('S', 'O', 'P') AND ROK BETWEEN 2022 AND 2026
   GROUP BY PS1_SKUPINA, POLOZKA_NAZEV
 )

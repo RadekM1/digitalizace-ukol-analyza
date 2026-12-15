@@ -6,7 +6,7 @@ export const prechodyCte = `zakaznik_rok AS (
     sum(TRZBY_CZK) AS trzby, sum(MARZE) AS marze,
     count(DISTINCT FAKTURA) FILTER (WHERE FAKTURA LIKE 'FA%') AS faktur,
     max(DATUM::DATE) FILTER (WHERE TRZBY_CZK > 0) AS posledni_nakup
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   GROUP BY ODBER_ID, ROK
 ), aktivni AS (
   SELECT *, count(*) OVER (PARTITION BY ODBER_ID ORDER BY ROK) AS aktivnich_roku

@@ -41,7 +41,19 @@ export default async function Page() {
   ];
 
   return (
-    <QuestionPage slug="presnost-modelu">
+    <QuestionPage
+      slug="presnost-modelu"
+      shrnuti={{
+        presnost: formatPct(presnost),
+        presnostVsichni: formatPct(presnostVsichni),
+        uplnost: formatPct(uplnost),
+        marzePrehlednutych: formatMil(matice.marze_prehlednutych_odchodcu),
+        nejvetsiPrehlednuty: nejvetsiPrehlednuty.nazev,
+        marzeNejvetsiho: formatMil(nejvetsiPrehlednuty.marze_2025),
+        odesli,
+        zakazniku: matice.zakazniku,
+      }}
+    >
       <Interpretation title={t.zaklad.nadpis}>
         <p>
           {rich(t.zaklad.text, {

@@ -60,7 +60,10 @@ export default async function Page() {
   };
 
   return (
-    <QuestionPage slug="strukturalni-zmena">
+    <QuestionPage
+      slug="strukturalni-zmena"
+      shrnuti={{ ...hodnoty, poklesCelkem: formatPct(1 - po.trzby_celkem / pred.trzby_celkem) }}
+    >
       <Interpretation title={t.odpoved.nadpis}>
         {t.odpoved.odstavce.map((odstavec) => (
           <p key={odstavec}>{rich(odstavec, hodnoty)}</p>

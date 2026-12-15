@@ -50,7 +50,7 @@ export default async function Page() {
   };
 
   return (
-    <QuestionPage slug="novi-zakaznici">
+    <QuestionPage slug="novi-zakaznici" shrnuti={hodnoty}>
       <Interpretation title={t.odpoved.nadpis}>
         {t.odpoved.odstavce.map((odstavec) => (
           <p key={odstavec}>{rich(odstavec, hodnoty)}</p>

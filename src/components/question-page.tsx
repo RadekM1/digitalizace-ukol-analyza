@@ -1,10 +1,18 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { getQuestion, type QuestionSlug } from "@/lib/questions";
-import { fill, texts } from "@/lib/texts";
+import { fill, rich, texts } from "@/lib/texts";
 
-export function QuestionPage({ slug, children }: { slug: QuestionSlug; children: ReactNode }) {
+export function QuestionPage({
+  slug,
+  shrnuti,
+  children,
+}: {
+  slug: QuestionSlug;
+  shrnuti: Record<string, string | number>;
+  children: ReactNode;
+}) {
   const question = getQuestion(slug);
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10">
@@ -25,8 +33,42 @@ export function QuestionPage({ slug, children }: { slug: QuestionSlug; children:
           </AccordionContent>
         </AccordionItem>
       </Accordion>
+      <Summary slug={slug} values={shrnuti} />
       <div className="mt-10 flex flex-col gap-14">{children}</div>
     </main>
+  );
+}
+
+function Summary({ slug, values }: { slug: QuestionSlug; values: Record<string, string | number> }) {
+  const labels = texts.spolecne.shrnuti;
+  const content = texts.otazky[slug].shrnuti;
+  const items = [
+    { label: labels.vysledek, text: rich(content.vysledek, values) },
+    {
+      label: labels.postup,
+      text: (
+        <>
+          {rich(content.postup, values)}
+          <span className="mt-1 block text-sm text-muted">{labels.kod}</span>
+        </>
+      ),
+    },
+    { label: labels.kvalita, text: rich(content.kvalita, values) },
+    { label: labels.dukazy, text: rich(content.dukazy, values) },
+    { label: labels.proFirmu, text: <strong>{rich(content.proFirmu, values)}</strong> },
+  ];
+  return (
+    <section className="mt-6 rounded-lg border border-line bg-surface p-6 shadow-sm">
+      <h2 className="text-xl font-semibold">{labels.nadpis}</h2>
+      <dl className="mt-4 grid gap-x-6 gap-y-4 leading-6 md:grid-cols-[11rem_1fr]">
+        {items.map((item) => (
+          <Fragment key={item.label}>
+            <dt className="text-sm font-medium text-muted md:pt-0.5">{item.label}</dt>
+            <dd>{item.text}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    </section>
   );
 }
 

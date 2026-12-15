@@ -36,7 +36,14 @@ export default async function Page() {
   };
 
   return (
-    <QuestionPage slug="rozklad-marze">
+    <QuestionPage
+      slug="rozklad-marze"
+      shrnuti={{
+        ...hodnoty,
+        marzeOstatni2021: formatPct(o2021.marze_ostatni_zakaznici),
+        marzeOstatni2026: formatPct(o2026.marze_ostatni_zakaznici),
+      }}
+    >
       <Interpretation title={t.odpoved.nadpis}>
         {t.odpoved.odstavce.map((odstavec) => (
           <p key={odstavec}>{rich(odstavec, hodnoty)}</p>

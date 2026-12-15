@@ -33,7 +33,17 @@ export default async function Page() {
   };
 
   return (
-    <QuestionPage slug="klamave-cislo">
+    <QuestionPage
+      slug="klamave-cislo"
+      shrnuti={{
+        ...hodnoty,
+        dobropisy2026: formatMil(-r2026.dobropisy),
+        storno: formatMil(-r2026.storno_dobropisy),
+        podilStorna: formatPct(r2026.storno_dobropisy / r2026.dobropisy),
+        dobropisyBezStornaAbs: formatMil(-dobropisyBezStorna(r2026)),
+        nasobek: dalsiNejvetsi ? formatInt(Math.abs(nejvetsi[0].castka / dalsiNejvetsi.castka)) : "",
+      }}
+    >
       <Interpretation title={t.tvrzeni.nadpis}>
         <p className="text-lg">{t.tvrzeni.text}</p>
       </Interpretation>

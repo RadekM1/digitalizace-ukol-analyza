@@ -79,14 +79,26 @@ export function LineChart({ data, xKey, series, unit, reference }: ChartProps) {
   );
 }
 
-export function BarChart({ data, xKey, series, unit, stacked = false }: ChartProps & { stacked?: boolean }) {
+export function BarChart({
+  data,
+  xKey,
+  series,
+  unit,
+  stacked = false,
+  compact = false,
+}: ChartProps & { stacked?: boolean; compact?: boolean }) {
   return (
-    <div className="h-80 w-full rounded-lg border border-line bg-surface p-4">
+    <div className={compact ? "h-24 w-full" : "h-80 w-full rounded-lg border border-line bg-surface p-4"}>
       <ResponsiveContainer>
-        <RechartsBarChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 8 }} barGap={2}>
+        <RechartsBarChart
+          data={data}
+          margin={compact ? { top: 4, right: 4, bottom: 0, left: 0 } : { top: 8, right: 16, bottom: 0, left: 8 }}
+          barGap={2}
+        >
           <CartesianGrid stroke="var(--grid)" vertical={false} />
           <XAxis dataKey={xKey} tick={axisTick} stroke="var(--axis)" tickLine={false} />
           <YAxis
+            hide={compact}
             tick={axisTick}
             tickFormatter={(value: number) => formatByUnit(unit, value)}
             axisLine={false}
@@ -99,7 +111,13 @@ export function BarChart({ data, xKey, series, unit, stacked = false }: ChartPro
             cursor={{ fill: "var(--subtle)" }}
             formatter={(value) => formatByUnit(unit, Number(value))}
           />
-          <Legend formatter={legendLabel} itemSorter={null} />
+          <Legend
+            formatter={legendLabel}
+            itemSorter={null}
+            verticalAlign={compact ? "top" : "bottom"}
+            align={compact ? "right" : "center"}
+            iconSize={compact ? 10 : 14}
+          />
           {series.map((item, index) => (
             <Bar
               key={item.key}

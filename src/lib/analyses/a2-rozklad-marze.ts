@@ -4,13 +4,13 @@ import { queryRows } from "../motherduck";
 export const rozkladMarzeSql = `WITH skupina_rok AS (
   SELECT CASE WHEN PS1_SKUPINA = '' THEN '(bez skupiny)' ELSE PS1_SKUPINA END AS skupina,
     ROK, sum(TRZBY_CZK) AS trzby, sum(MARZE) AS marze
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   WHERE ROK IN (2021, 2026)
   GROUP BY ALL
 ), polozky AS (
   SELECT CASE WHEN PS1_SKUPINA = '' THEN '(bez skupiny)' ELSE PS1_SKUPINA END AS skupina,
     POLOZKA_NAZEV, sum(TRZBY_CZK) AS trzby
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   GROUP BY ALL
 ), marze_firmy AS (
   SELECT avg(marze_roku) AS prumerna_marze
@@ -48,7 +48,7 @@ const rozkladMarzeSchema = z.object({
 export const getRozkladMarze = () => queryRows(rozkladMarzeSql, rozkladMarzeSchema);
 
 export const celkovaMarzeSql = `SELECT ROK AS rok, sum(MARZE) / sum(TRZBY_CZK) AS marze_pct
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 WHERE ROK IN (2021, 2026)
 GROUP BY ROK
 ORDER BY ROK`;
@@ -63,7 +63,7 @@ export const marzeSkupinyOSql = `SELECT ROK AS rok,
     / sum(TRZBY_CZK) FILTER (WHERE ODBER_SKUP = 'Nadnarodni retail') AS marze_nadnarodni_retail,
   sum(MARZE) FILTER (WHERE ODBER_SKUP <> 'Nadnarodni retail')
     / sum(TRZBY_CZK) FILTER (WHERE ODBER_SKUP <> 'Nadnarodni retail') AS marze_ostatni_zakaznici
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 WHERE PS1_SKUPINA = 'O' AND ROK IN (2021, 2026)
 GROUP BY ROK
 ORDER BY ROK`;

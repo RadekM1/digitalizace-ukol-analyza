@@ -3,8 +3,8 @@ import { queryRows } from "../motherduck";
 
 const stornoCte = `storno AS (
   SELECT d.FAKTURA AS dobropis, f.FAKTURA AS faktura, d.POLOZKA_ID, d.TRZBY_CZK AS castka_dobropisu
-  FROM prodeje_papyra d
-  JOIN prodeje_papyra f
+  FROM prodeje_papyra_cisty d
+  JOIN prodeje_papyra_cisty f
     ON f.ODBER_ID = d.ODBER_ID AND f.POLOZKA_ID = d.POLOZKA_ID
    AND f.TRZBY_CZK = -d.TRZBY_CZK AND f.FAKTURA LIKE 'FA%'
   WHERE d.FAKTURA LIKE 'DB%' AND d.TRZBY_CZK <= -10000000
@@ -21,7 +21,7 @@ SELECT p.ROK AS rok,
   sum(p.TRZBY_CZK) AS ciste_trzby,
   coalesce(sum(p.TRZBY_CZK) FILTER (WHERE s.doklad IS NOT NULL AND p.FAKTURA LIKE 'FA%'), 0) AS stornovana_fakturace,
   coalesce(sum(p.TRZBY_CZK) FILTER (WHERE s.doklad IS NOT NULL AND p.FAKTURA LIKE 'DB%'), 0) AS storno_dobropisy
-FROM prodeje_papyra p
+FROM prodeje_papyra_cisty p
 LEFT JOIN storno_radky s ON s.doklad = p.FAKTURA AND s.POLOZKA_ID = p.POLOZKA_ID AND s.castka = p.TRZBY_CZK
 GROUP BY p.ROK
 ORDER BY p.ROK`;
@@ -40,7 +40,7 @@ export const getDobropisyPodleRoku = () => queryRows(dobropisyPodleRokuSql, dobr
 export const stornovanaDvojiceSql = `WITH ${stornoCte}
 SELECT p.FAKTURA AS doklad, p.DATUM AS datum, p.ODBER_NAZEV AS odberatel, p.ZEME AS zeme,
   p.POLOZKA_NAZEV AS polozka, p.MNOZSTVI AS mnozstvi, p.PRODEJNI_CENA_MJ AS cena_za_mj, p.TRZBY_CZK AS castka
-FROM prodeje_papyra p
+FROM prodeje_papyra_cisty p
 JOIN storno_radky s ON s.doklad = p.FAKTURA AND s.POLOZKA_ID = p.POLOZKA_ID AND s.castka = p.TRZBY_CZK
 ORDER BY p.DATUM, p.FAKTURA`;
 
@@ -58,7 +58,7 @@ const stornoRadekSchema = z.object({
 export const getStornovanaDvojice = () => queryRows(stornovanaDvojiceSql, stornoRadekSchema);
 
 export const nejvetsiRadkySql = `SELECT FAKTURA AS doklad, ODBER_NAZEV AS odberatel, TRZBY_CZK AS castka
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 ORDER BY abs(TRZBY_CZK) DESC
 LIMIT 6`;
 

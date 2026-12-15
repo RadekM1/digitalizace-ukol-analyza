@@ -10,7 +10,7 @@ export const dopadOdchoduSql = `WITH zakaznik AS (
     sum(OPN_CZK) FILTER (WHERE ROK = 2026) AS opn_2026,
     coalesce(sum(MARZE) FILTER (WHERE ROK = 2024), 0) AS marze_2024,
     coalesce(sum(MARZE) FILTER (WHERE ROK = 2025), 0) AS marze_2025
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   GROUP BY ODBER_ID
 )
 SELECT nazev, skupina, trzby_2026, marze_2026,
@@ -43,7 +43,7 @@ export const getDopadOdchodu = () => queryRows(dopadOdchoduSql, dopadOdchoduSche
 
 export const vyvojOpnTopZakaznikuSql = `WITH top3 AS (
   SELECT ODBER_ID
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   WHERE ROK = 2026
   GROUP BY ODBER_ID
   ORDER BY sum(MARZE) DESC
@@ -53,7 +53,7 @@ SELECT any_value(ODBER_NAZEV) AS nazev, ROK AS rok,
   sum(TRZBY_CZK) AS trzby, sum(MARZE) AS marze,
   sum(MARZE) / sum(TRZBY_CZK) AS marze_pct,
   sum(OPN_CZK) / sum(TRZBY_CZK) AS opn_pct
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 WHERE ODBER_ID IN (SELECT ODBER_ID FROM top3) AND ROK >= 2024
 GROUP BY ODBER_ID, ROK
 ORDER BY ODBER_ID, ROK`;
@@ -71,7 +71,7 @@ export const getVyvojOpnTopZakazniku = () => queryRows(vyvojOpnTopZakaznikuSql, 
 
 export const pribuzneNazvySql = `WITH nejvetsi AS (
   SELECT split_part(any_value(ODBER_NAZEV), ' ', 1) AS prvni_slovo
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   WHERE ROK = 2026
   GROUP BY ODBER_ID
   ORDER BY sum(MARZE) DESC
@@ -80,7 +80,7 @@ export const pribuzneNazvySql = `WITH nejvetsi AS (
 SELECT ODBER_NAZEV AS nazev, any_value(ODBER_SKUP) AS skupina,
   min(DATUM) AS prvni_nakup, max(DATUM) AS posledni_nakup,
   sum(TRZBY_CZK) AS trzby_celkem
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 WHERE split_part(ODBER_NAZEV, ' ', 1) = (SELECT prvni_slovo FROM nejvetsi)
 GROUP BY ODBER_NAZEV
 ORDER BY trzby_celkem DESC`;

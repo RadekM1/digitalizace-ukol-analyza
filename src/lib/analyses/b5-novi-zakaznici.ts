@@ -5,7 +5,7 @@ const zakaznikRokCte = `zakaznik_rok AS (
   SELECT ODBER_ID, ROK, any_value(ODBER_NAZEV) AS nazev,
     sum(TRZBY_CZK) AS trzby, sum(MARZE) AS marze,
     count(DISTINCT FAKTURA) FILTER (WHERE FAKTURA LIKE 'FA%') AS faktur
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   GROUP BY ODBER_ID, ROK
 ), zakaznik AS (
   SELECT ODBER_ID, min(ROK) AS prvni_rok,
@@ -70,11 +70,11 @@ export const nahradaOdchoduSql = `WITH ${zakaznikRokCte}, novy AS (
   WHERE z.aktivni_2025 AND NOT z.aktivni_2026 ORDER BY zr.marze DESC LIMIT 1
 ), ceny_novy AS (
   SELECT POLOZKA_ID, sum(TRZBY_CZK) AS trzby, sum(MNOZSTVI) AS mnozstvi
-  FROM prodeje_papyra WHERE ODBER_ID = (SELECT ODBER_ID FROM novy) AND ROK = 2026 AND POLOZKA_ID <> ''
+  FROM prodeje_papyra_cisty WHERE ODBER_ID = (SELECT ODBER_ID FROM novy) AND ROK = 2026 AND POLOZKA_ID <> ''
   GROUP BY POLOZKA_ID HAVING sum(MNOZSTVI) > 0
 ), ceny_odesly AS (
   SELECT POLOZKA_ID, sum(TRZBY_CZK) / sum(MNOZSTVI) AS cena
-  FROM prodeje_papyra WHERE ODBER_ID = (SELECT ODBER_ID FROM odesly) AND ROK = 2025 AND POLOZKA_ID <> ''
+  FROM prodeje_papyra_cisty WHERE ODBER_ID = (SELECT ODBER_ID FROM odesly) AND ROK = 2025 AND POLOZKA_ID <> ''
   GROUP BY POLOZKA_ID HAVING sum(MNOZSTVI) > 0
 ), shoda AS (
   SELECT count(*)::INTEGER AS shodnych_polozek,

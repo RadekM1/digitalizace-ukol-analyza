@@ -28,7 +28,7 @@ export default async function Page() {
   };
 
   return (
-    <QuestionPage slug="sezonnost">
+    <QuestionPage slug="sezonnost" shrnuti={hodnoty}>
       <Interpretation title={t.odpoved.nadpis}>
         {t.odpoved.odstavce.map((odstavec) => (
           <p key={odstavec}>{rich(odstavec, hodnoty)}</p>

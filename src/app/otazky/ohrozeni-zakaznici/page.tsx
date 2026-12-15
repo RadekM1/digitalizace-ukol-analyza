@@ -24,7 +24,13 @@ export default async function Page() {
   );
 
   return (
-    <QuestionPage slug="ohrozeni-zakaznici">
+    <QuestionPage
+      slug="ohrozeni-zakaznici"
+      shrnuti={{
+        pocet: zakaznici.length,
+        marzeVSazce: formatMil(zakaznici.reduce((sum, r) => sum + r.marze_2025, 0)),
+      }}
+    >
       <Interpretation title={t.definice.nadpis}>
         <p>{t.definice.uvod}</p>
         <ul className="list-none pl-0">

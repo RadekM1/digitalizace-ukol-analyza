@@ -3,7 +3,7 @@ import { queryRows } from "../motherduck";
 
 export const ohrozeniZakazniciSql = `WITH nakupni_dny AS (
   SELECT DISTINCT ODBER_ID, DATUM::DATE AS den
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   WHERE TRZBY_CZK > 0
 ), intervaly AS (
   SELECT ODBER_ID, median(den - predchozi_den) AS obvykly_interval_dni, max(den) AS posledni_nakup
@@ -18,7 +18,7 @@ export const ohrozeniZakazniciSql = `WITH nakupni_dny AS (
     coalesce(sum(MARZE) FILTER (WHERE ROK = 2025), 0) AS marze_2025,
     count(DISTINCT FAKTURA) FILTER (WHERE ROK = 2025 AND POLOLETI = 'P2' AND FAKTURA LIKE 'FA%')::INTEGER AS faktur_2p_2025,
     count(DISTINCT FAKTURA) FILTER (WHERE ROK = 2026 AND POLOLETI = 'P2' AND FAKTURA LIKE 'FA%')::INTEGER AS faktur_2p_2026
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   GROUP BY ODBER_ID
 ), kriteria AS (
   SELECT z.*, i.obvykly_interval_dni, i.posledni_nakup,

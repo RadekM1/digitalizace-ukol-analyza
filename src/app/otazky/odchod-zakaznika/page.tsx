@@ -25,7 +25,17 @@ export default async function Page() {
   const vyvojDleTrzeb = vyvoj.filter((row) => row.nazev === nejvetsiPodleTrzeb?.nazev);
 
   return (
-    <QuestionPage slug="odchod-zakaznika">
+    <QuestionPage
+      slug="odchod-zakaznika"
+      shrnuti={{
+        nazev: nejvetsi.nazev,
+        marze: formatMil(nejvetsi.marze_2026),
+        podilMarze: formatPct(nejvetsi.podil_na_marzi_firmy),
+        trzby: formatMil(nejvetsi.trzby_2026),
+        podilTrzeb: formatPct(nejvetsi.podil_na_trzbach_firmy),
+        poradi: nejvetsi.poradi_dle_trzeb,
+      }}
+    >
       <Interpretation title={t.odpoved.nadpis}>
         <p>{rich(t.odpoved.nejvetsi, { nazev: nejvetsi.nazev, poradi: nejvetsi.poradi_dle_trzeb })}</p>
         <p>

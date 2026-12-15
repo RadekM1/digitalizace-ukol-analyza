@@ -2,5 +2,7 @@
   "prazdne": "–",
   "tisice": "{hodnota} tis.",
   "miliony": "{hodnota} M",
+  "tisiceKc": "{hodnota} tis. Kč",
+  "milionyKc": "{hodnota} mil. Kč",
   "procentniBody": "{hodnota} pb"
 }

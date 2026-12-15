@@ -23,7 +23,15 @@ export default async function Page() {
   const test = populace.find((row) => row.rok === 2025)!;
 
   return (
-    <QuestionPage slug="predikce-zakazniku">
+    <QuestionPage
+      slug="predikce-zakazniku"
+      shrnuti={{
+        pravidlo: t.pravidla[nejlepsiNaLadeni.poradi],
+        presnostTest: formatPct(nejlepsiNaLadeni.presnost_test_2025_26),
+        presnostVsichni: formatPct(vsichni.presnost_test_2025_26),
+        zlepseni: formatPb(nejlepsiNaLadeni.presnost_test_2025_26 - vsichni.presnost_test_2025_26),
+      }}
+    >
       <Interpretation title={t.experiment.nadpis}>
         {t.experiment.odstavce.map((odstavec) => (
           <p key={odstavec}>{rich(odstavec, { testZakazniku: test.aktivnich_zakazniku })}</p>

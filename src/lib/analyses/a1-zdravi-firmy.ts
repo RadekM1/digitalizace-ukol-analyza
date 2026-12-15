@@ -3,7 +3,7 @@ import { queryRows } from "../motherduck";
 
 export const rocniUkazateleSql = `WITH zakaznik_rok AS (
   SELECT ROK, ODBER_ID, sum(TRZBY_CZK) AS trzby, sum(MARZE) AS marze
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   GROUP BY ROK, ODBER_ID
 ), zakaznici AS (
   SELECT ROK,
@@ -22,7 +22,7 @@ SELECT p.ROK AS rok,
   sum(p.OPN_CZK) / sum(p.TRZBY_CZK) AS opn_pct,
   any_value(z.aktivni_zakaznici) AS aktivni_zakaznici,
   any_value(z.podil_top10_na_marzi) AS podil_top10_na_marzi
-FROM prodeje_papyra p
+FROM prodeje_papyra_cisty p
 JOIN zakaznici z USING (ROK)
 GROUP BY p.ROK
 ORDER BY p.ROK`;
@@ -45,13 +45,14 @@ export type RocniUkazatel = z.infer<typeof rocniUkazatelSchema>;
 export const getRocniUkazatele = () => queryRows(rocniUkazateleSql, rocniUkazatelSchema);
 
 export const kontrolaVzorceMarzeSql = `SELECT
-  count(*)::INTEGER AS radku,
+  count(MARZE)::INTEGER AS radku,
+  count(*) FILTER (WHERE MARZE IS NULL)::INTEGER AS bez_marze,
   count(*) FILTER (WHERE abs(MARZE - (TRZBY_CZK - NAKLADY_CZK - OPN_CZK)) > 0.02)::INTEGER AS marze_nesedi
-FROM prodeje_papyra
-WHERE MARZE IS NOT NULL`;
+FROM prodeje_papyra_cisty`;
 
 const kontrolaVzorceMarzeSchema = z.object({
   radku: z.number().int(),
+  bez_marze: z.number().int(),
   marze_nesedi: z.number().int(),
 });
 
@@ -62,7 +63,7 @@ export const mesicniOpnSql = `SELECT
   MESIC::INTEGER AS mesic,
   sum(OPN_CZK) FILTER (WHERE ROK = 2025) / sum(TRZBY_CZK) FILTER (WHERE ROK = 2025) AS opn_2025,
   sum(OPN_CZK) FILTER (WHERE ROK = 2026) / sum(TRZBY_CZK) FILTER (WHERE ROK = 2026) AS opn_2026
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 WHERE ROK IN (2025, 2026)
 GROUP BY MESIC
 ORDER BY MESIC`;

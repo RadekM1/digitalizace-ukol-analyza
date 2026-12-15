@@ -8,7 +8,7 @@ export const ctvrtletniVyvojSql = `SELECT ROK || ' ' || KVARTAL AS ctvrtleti,
   coalesce(sum(TRZBY_CZK) FILTER (WHERE PS1_SKUPINA = 'V'), 0) AS trzby_skupina_v,
   coalesce(sum(TRZBY_CZK) FILTER (WHERE PS1_SKUPINA = 'O'), 0) AS trzby_skupina_o,
   count(DISTINCT ODBER_ID) FILTER (WHERE ODBER_SKUP = 'Nadnarodni retail')::INTEGER AS zakazniku_nadnarodni_retail
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 GROUP BY ROK, KVARTAL
 ORDER BY ROK, KVARTAL`;
 
@@ -28,7 +28,7 @@ export const konecNadnarodnihoRetailuSql = `SELECT strftime(DATUM, '%Y-%m') AS r
   sum(TRZBY_CZK) AS trzby,
   sum(MARZE) / sum(TRZBY_CZK) AS marze_pct,
   count(DISTINCT ODBER_ID)::INTEGER AS zakazniku
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 WHERE ODBER_SKUP = 'Nadnarodni retail' AND DATUM >= DATE '2021-07-01'
 GROUP BY rok_mesic
 ORDER BY rok_mesic`;
@@ -52,7 +52,7 @@ export const predAPoSql = `WITH ctvrtleti AS (
     coalesce(sum(TRZBY_CZK) FILTER (WHERE PS1_SKUPINA = 'V'), 0) AS trzby_skupina_v,
     coalesce(sum(TRZBY_CZK) FILTER (WHERE PS1_SKUPINA = 'O'), 0) AS trzby_skupina_o,
     sum(MARZE) / sum(TRZBY_CZK) AS marze_pct
-  FROM prodeje_papyra
+  FROM prodeje_papyra_cisty
   GROUP BY ROK, KVARTAL
 )
 SELECT obdobi,
@@ -86,7 +86,7 @@ export const coKupovalNadnarodniRetailSql = `SELECT PS1_SKUPINA AS skupina,
   sum(MARZE) FILTER (WHERE ODBER_SKUP = 'Nadnarodni retail')
     / sum(TRZBY_CZK) FILTER (WHERE ODBER_SKUP = 'Nadnarodni retail') AS marze_nadnarodni_retail,
   coalesce(sum(TRZBY_CZK) FILTER (WHERE ODBER_SKUP = 'Nadnarodni retail'), 0) AS trzby_nadnarodni_retail
-FROM prodeje_papyra
+FROM prodeje_papyra_cisty
 WHERE ROK = 2021 AND PS1_SKUPINA IN ('V', 'O', 'S', 'P')
 GROUP BY PS1_SKUPINA
 ORDER BY trzby_nadnarodni_retail DESC`;
